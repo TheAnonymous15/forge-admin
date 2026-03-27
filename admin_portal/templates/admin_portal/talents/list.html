@@ -1,0 +1,56 @@
+{% extends "admin_portal/layouts/base.html" %}
+
+{% block title %}Talents Management{% endblock %}
+{% block page_title %}Talents Management{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+    <div class="flex items-center gap-3">
+        <span class="text-sm text-slate-400">Total: {{ talents.count|default:"0" }} talents</span>
+    </div>
+    <div class="flex items-center gap-3">
+        <div class="relative">
+            <input type="text" placeholder="Search talents..." class="bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-2 pl-10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 w-64">
+            <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+        <select class="bg-slate-800/50 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500">
+            <option value="">All Status</option>
+            <option value="verified">Verified</option>
+            <option value="pending">Pending</option>
+        </select>
+    </div>
+</div>
+
+<!-- Talents Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for talent in talents %}
+    <div class="glass rounded-xl p-5 card-hover">
+        <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-cyan-500 to-purple-600 flex items-center justify-center text-white font-medium flex-shrink-0">
+                {{ talent.user.first_name|slice:":1"|upper }}{{ talent.user.last_name|slice:":1"|upper }}
+            </div>
+            <div class="flex-1 min-w-0">
+                <h3 class="text-white font-medium truncate">{{ talent.user.first_name }} {{ talent.user.last_name }}</h3>
+                <p class="text-sm text-slate-400 truncate">{{ talent.headline|default:"No headline" }}</p>
+                <div class="flex items-center gap-2 mt-2">
+                    <span class="px-2 py-0.5 text-xs rounded-full {% if talent.is_verified %}bg-emerald-500/20 text-emerald-400{% else %}bg-amber-500/20 text-amber-400{% endif %}">
+                        {% if talent.is_verified %}Verified{% else %}Pending{% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="mt-4 pt-4 border-t border-slate-700/50 flex items-center justify-between">
+            <span class="text-xs text-slate-500">{{ talent.user.country|default:"Unknown" }}</span>
+            <a href="{% url 'admin_portal:talent_detail' talent.id %}" class="text-xs text-purple-400 hover:text-purple-300">View Profile →</a>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-span-full text-center py-12 text-slate-500">
+        <svg class="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        <p>No talents found</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+

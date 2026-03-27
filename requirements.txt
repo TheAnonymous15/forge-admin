@@ -1,0 +1,44 @@
+# Django Admin Service - Requirements
+# ====================================
+
+# Core Django
+Django>=4.2,<5.0
+djangorestframework>=3.14.0
+djangorestframework-simplejwt>=5.3.0
+
+# Database
+psycopg2-binary>=2.9.9
+
+# Security & Authentication
+django-cors-headers>=4.3.0
+PyJWT>=2.8.0
+
+# API Documentation
+drf-spectacular>=0.27.0
+
+# Utilities
+python-dotenv>=1.0.0
+python-slugify>=8.0.0
+Pillow>=10.0.0
+requests>=2.31.0
+openpyxl>=3.1.0  # For Excel file parsing (CSV/XLSX support)
+
+# Server
+gunicorn>=21.2.0
+whitenoise>=6.6.0
+
+# Filtering
+django-filter>=23.5
+
+# Redis/Caching (optional)
+django-redis>=5.4.0
+redis>=5.0.0
+
+# Celery for background tasks (optional)
+celery>=5.3.0
+django-celery-beat>=2.5.0
+django-celery-results>=2.5.0
+
+# Monitoring
+sentry-sdk>=1.39.0
+

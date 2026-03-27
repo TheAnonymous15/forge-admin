@@ -1,0 +1,33 @@
+{% extends "admin_portal/layouts/base.html" %}
+{% block title %}Messages{% endblock %}
+{% block page_title %}Messages{% endblock %}
+
+{% block content %}
+<div class="glass rounded-xl overflow-hidden">
+    <table class="w-full">
+        <thead>
+            <tr class="border-b border-slate-700/50">
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">From</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">To</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Preview</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Sent</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-700/30">
+            {% for msg in messages %}
+            <tr class="hover:bg-white/5 transition-colors">
+                <td class="p-4 text-sm text-white">{{ msg.sender.email }}</td>
+                <td class="p-4 text-sm text-slate-300">{{ msg.recipient.email }}</td>
+                <td class="p-4 text-sm text-slate-400">{{ msg.content|truncatechars:50 }}</td>
+                <td class="p-4 text-sm text-slate-400">{{ msg.created_at|date:"M d, Y H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="p-8 text-center text-slate-500">No messages found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+

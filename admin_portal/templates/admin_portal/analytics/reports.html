@@ -1,0 +1,43 @@
+{% extends "admin_portal/layouts/base.html" %}
+{% block title %}Analytics Reports{% endblock %}
+{% block page_title %}Analytics Reports{% endblock %}
+
+{% block content %}
+<div class="flex justify-end mb-6">
+    <button class="px-4 py-2 bg-purple-500/20 border border-purple-500/30 text-purple-400 text-sm rounded-lg hover:bg-purple-500/30 transition-colors">
+        Generate Report
+    </button>
+</div>
+
+<div class="glass rounded-xl overflow-hidden">
+    <table class="w-full">
+        <thead>
+            <tr class="border-b border-slate-700/50">
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Report Name</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Type</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Generated</th>
+                <th class="text-right p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Download</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-700/30">
+            {% for report in reports %}
+            <tr class="hover:bg-white/5 transition-colors">
+                <td class="p-4 text-sm text-white">{{ report.name }}</td>
+                <td class="p-4"><span class="px-2 py-1 text-xs rounded-full bg-purple-500/20 text-purple-400">{{ report.report_type }}</span></td>
+                <td class="p-4 text-sm text-slate-400">{{ report.created_at|date:"M d, Y H:i" }}</td>
+                <td class="p-4 text-right">
+                    <a href="{{ report.download_url }}" class="p-2 hover:bg-white/10 rounded-lg transition-colors inline-block">
+                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="p-8 text-center text-slate-500">No reports generated</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+

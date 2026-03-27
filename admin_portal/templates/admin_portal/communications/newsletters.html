@@ -1,0 +1,275 @@
+{% extends "admin_portal/layouts/base.html" %}
+{% block title %}Newsletter Management{% endblock %}
+{% block page_title %}Newsletter Management{% endblock %}
+
+{% block content %}
+<!-- Stats -->
+<div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+    <div class="glass rounded-xl p-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center">
+                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            </div>
+            <div>
+                <p class="text-xl font-bold text-white">{{ stats.total_subscribers|default:"0" }}</p>
+                <p class="text-xs text-slate-400">Subscribers</p>
+            </div>
+        </div>
+    </div>
+    <div class="glass rounded-xl p-4">
+        <p class="text-2xl font-bold text-cyan-400">{{ stats.active_subscribers|default:"0" }}</p>
+        <p class="text-xs text-slate-400">Active</p>
+    </div>
+    <div class="glass rounded-xl p-4">
+        <p class="text-2xl font-bold text-purple-400">{{ stats.newsletters_sent|default:"0" }}</p>
+        <p class="text-xs text-slate-400">Newsletters Sent</p>
+    </div>
+    <div class="glass rounded-xl p-4">
+        <p class="text-2xl font-bold text-amber-400">{{ stats.avg_open_rate|default:"0" }}%</p>
+        <p class="text-xs text-slate-400">Avg Open Rate</p>
+    </div>
+    <div class="glass rounded-xl p-4">
+        <p class="text-2xl font-bold text-pink-400">{{ stats.new_this_month|default:"0" }}</p>
+        <p class="text-xs text-slate-400">New This Month</p>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div class="flex gap-2 mb-6 border-b border-slate-700/50">
+    <button class="newsletter-tab px-4 py-3 text-sm font-medium transition-all border-b-2 {% if active_tab == 'newsletters' %}border-purple-500 text-purple-400{% else %}border-transparent text-slate-400 hover:text-white{% endif %}" data-tab="newsletters">
+        Newsletters
+    </button>
+    <button class="newsletter-tab px-4 py-3 text-sm font-medium transition-all border-b-2 {% if active_tab == 'subscribers' %}border-purple-500 text-purple-400{% else %}border-transparent text-slate-400 hover:text-white{% endif %}" data-tab="subscribers">
+        Subscribers
+    </button>
+    <button class="newsletter-tab px-4 py-3 text-sm font-medium transition-all border-b-2 {% if active_tab == 'segments' %}border-purple-500 text-purple-400{% else %}border-transparent text-slate-400 hover:text-white{% endif %}" data-tab="segments">
+        Segments
+    </button>
+</div>
+
+<!-- Newsletters Tab Content -->
+<div id="newsletters-content" class="{% if active_tab != 'newsletters' %}hidden{% endif %}">
+    <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold text-white">Recent Newsletters</h3>
+        <button onclick="openCreateNewsletterModal()" class="px-4 py-2 bg-purple-500/20 border border-purple-500/30 text-purple-400 text-sm rounded-lg hover:bg-purple-500/30 transition-colors flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Create Newsletter
+        </button>
+    </div>
+    <div class="glass rounded-xl overflow-hidden">
+        <table class="w-full">
+            <thead>
+                <tr class="border-b border-slate-700/50">
+                    <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Newsletter</th>
+                    <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Sent</th>
+                    <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Recipients</th>
+                    <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Open Rate</th>
+                    <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Click Rate</th>
+                    <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Status</th>
+                    <th class="text-right p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-700/30">
+                {% for newsletter in newsletters %}
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4">
+                        <div>
+                            <p class="text-sm text-white font-medium">{{ newsletter.subject }}</p>
+                            <p class="text-xs text-slate-500">{{ newsletter.preview_text|truncatechars:40 }}</p>
+                        </div>
+                    </td>
+                    <td class="p-4 text-sm text-slate-400">{{ newsletter.sent_at|date:"M d, Y"|default:"Not sent" }}</td>
+                    <td class="p-4 text-sm text-slate-300">{{ newsletter.recipients_count }}</td>
+                    <td class="p-4">
+                        <div class="flex items-center gap-2">
+                            <div class="w-16 h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div class="h-full bg-emerald-500 rounded-full" style="width: {{ newsletter.open_rate|default:0 }}%"></div>
+                            </div>
+                            <span class="text-sm text-emerald-400">{{ newsletter.open_rate|default:0 }}%</span>
+                        </div>
+                    </td>
+                    <td class="p-4">
+                        <div class="flex items-center gap-2">
+                            <div class="w-16 h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div class="h-full bg-cyan-500 rounded-full" style="width: {{ newsletter.click_rate|default:0 }}%"></div>
+                            </div>
+                            <span class="text-sm text-cyan-400">{{ newsletter.click_rate|default:0 }}%</span>
+                        </div>
+                    </td>
+                    <td class="p-4">
+                        <span class="px-2 py-1 text-xs rounded-full {% if newsletter.status == 'sent' %}bg-emerald-500/20 text-emerald-400{% elif newsletter.status == 'draft' %}bg-slate-500/20 text-slate-400{% elif newsletter.status == 'scheduled' %}bg-amber-500/20 text-amber-400{% endif %}">
+                            {{ newsletter.status|title }}
+                        </span>
+                    </td>
+                    <td class="p-4 text-right">
+                        <button class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                        </button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="p-12 text-center text-slate-500">
+                        <svg class="w-16 h-16 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+                        <h3 class="text-lg font-medium text-white mb-2">No newsletters yet</h3>
+                        <p class="text-sm mb-4">Create your first newsletter to engage subscribers</p>
+                        <button onclick="openCreateNewsletterModal()" class="px-4 py-2 bg-purple-500/20 border border-purple-500/30 text-purple-400 text-sm rounded-lg hover:bg-purple-500/30 transition-colors">
+                            Create Newsletter
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Subscribers Tab Content -->
+<div id="subscribers-content" class="{% if active_tab != 'subscribers' %}hidden{% endif %}">
+    <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+            <div class="relative">
+                <input type="text" placeholder="Search subscribers..." class="bg-slate-800/50 border border-slate-700 rounded-lg pl-10 pr-4 py-2 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-purple-500 w-64">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <button class="px-4 py-2 bg-white/5 border border-white/10 text-slate-400 text-sm rounded-lg hover:bg-white/10 transition-colors flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Import
+            </button>
+            <button class="px-4 py-2 bg-white/5 border border-white/10 text-slate-400 text-sm rounded-lg hover:bg-white/10 transition-colors flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                Export
+            </button>
+        </div>
+    </div>
+    <div class="glass rounded-xl overflow-hidden">
+        <table class="w-full">
+            <thead>
+                <tr class="border-b border-slate-700/50">
+                    <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">
+                        <input type="checkbox" class="w-4 h-4 rounded bg-white/5 border-white/20 text-purple-500 focus:ring-purple-500">
+                    </th>
+                    <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Subscriber</th>
+                    <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Subscribed</th>
+                    <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Segments</th>
+                    <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Engagement</th>
+                    <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Status</th>
+                    <th class="text-right p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-700/30">
+                {% for subscriber in subscribers %}
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4">
+                        <input type="checkbox" class="w-4 h-4 rounded bg-white/5 border-white/20 text-purple-500 focus:ring-purple-500">
+                    </td>
+                    <td class="p-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white text-xs font-medium">
+                                {{ subscriber.email|slice:":1"|upper }}
+                            </div>
+                            <div>
+                                <p class="text-sm text-white">{{ subscriber.name|default:subscriber.email }}</p>
+                                <p class="text-xs text-slate-400">{{ subscriber.email }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="p-4 text-sm text-slate-400">{{ subscriber.subscribed_at|date:"M d, Y" }}</td>
+                    <td class="p-4">
+                        <div class="flex flex-wrap gap-1">
+                            {% for segment in subscriber.segments|slice:":2" %}
+                            <span class="px-1.5 py-0.5 text-[10px] bg-purple-500/20 text-purple-400 rounded">{{ segment }}</span>
+                            {% endfor %}
+                        </div>
+                    </td>
+                    <td class="p-4">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm text-emerald-400">{{ subscriber.open_rate|default:0 }}%</span>
+                            <span class="text-xs text-slate-500">opens</span>
+                        </div>
+                    </td>
+                    <td class="p-4">
+                        <span class="px-2 py-1 text-xs rounded-full {% if subscriber.is_active %}bg-emerald-500/20 text-emerald-400{% else %}bg-red-500/20 text-red-400{% endif %}">
+                            {% if subscriber.is_active %}Active{% else %}Unsubscribed{% endif %}
+                        </span>
+                    </td>
+                    <td class="p-4 text-right">
+                        <button class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/></svg>
+                        </button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="p-12 text-center text-slate-500">
+                        <p>No subscribers found</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Segments Tab Content -->
+<div id="segments-content" class="{% if active_tab != 'segments' %}hidden{% endif %}">
+    <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold text-white">Subscriber Segments</h3>
+        <button class="px-4 py-2 bg-purple-500/20 border border-purple-500/30 text-purple-400 text-sm rounded-lg hover:bg-purple-500/30 transition-colors flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Create Segment
+        </button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for segment in segments %}
+        <div class="glass rounded-xl p-5 card-hover">
+            <div class="flex items-start justify-between mb-4">
+                <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                </div>
+                <button class="p-1 hover:bg-white/10 rounded transition-colors">
+                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/></svg>
+                </button>
+            </div>
+            <h4 class="text-white font-medium mb-1">{{ segment.name }}</h4>
+            <p class="text-xs text-slate-400 mb-4">{{ segment.description|default:"No description" }}</p>
+            <div class="flex items-center justify-between text-sm">
+                <span class="text-slate-400">{{ segment.subscriber_count }} subscribers</span>
+                <span class="text-purple-400">{{ segment.open_rate|default:0 }}% avg open</span>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full text-center py-12 text-slate-500">
+            <p>No segments created yet</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.newsletter-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+        const tabName = this.dataset.tab;
+        document.querySelectorAll('.newsletter-tab').forEach(t => {
+            t.classList.remove('border-purple-500', 'text-purple-400');
+            t.classList.add('border-transparent', 'text-slate-400');
+        });
+        this.classList.remove('border-transparent', 'text-slate-400');
+        this.classList.add('border-purple-500', 'text-purple-400');
+
+        document.querySelectorAll('[id$="-content"]').forEach(c => c.classList.add('hidden'));
+        document.getElementById(tabName + '-content').classList.remove('hidden');
+    });
+});
+
+function openCreateNewsletterModal() {
+    // TODO: Implement newsletter creation modal
+    console.log('Open create newsletter modal');
+}
+</script>
+{% endblock %}
+

@@ -1,0 +1,182 @@
+{% extends "admin_portal/layouts/base.html" %}
+{% block title %}Communications Dashboard{% endblock %}
+{% block page_title %}Communications Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stats Overview -->
+<div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+    <div class="glass rounded-xl p-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-cyan-500/20 flex items-center justify-center">
+                <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+            </div>
+            <div>
+                <p class="text-xl font-bold text-white">{{ stats.push_sent|default:"0" }}</p>
+                <p class="text-xs text-slate-400">Push Notifications</p>
+            </div>
+        </div>
+    </div>
+    <div class="glass rounded-xl p-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center">
+                <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </div>
+            <div>
+                <p class="text-xl font-bold text-white">{{ stats.emails_sent|default:"0" }}</p>
+                <p class="text-xs text-slate-400">Emails Sent</p>
+            </div>
+        </div>
+    </div>
+    <div class="glass rounded-xl p-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-pink-500/20 flex items-center justify-center">
+                <svg class="w-5 h-5 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+            </div>
+            <div>
+                <p class="text-xl font-bold text-white">{{ stats.newsletters|default:"0" }}</p>
+                <p class="text-xs text-slate-400">Newsletters</p>
+            </div>
+        </div>
+    </div>
+    <div class="glass rounded-xl p-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-amber-500/20 flex items-center justify-center">
+                <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
+            </div>
+            <div>
+                <p class="text-xl font-bold text-white">{{ stats.blast_emails|default:"0" }}</p>
+                <p class="text-xs text-slate-400">Blast Emails</p>
+            </div>
+        </div>
+    </div>
+    <div class="glass rounded-xl p-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center">
+                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            </div>
+            <div>
+                <p class="text-xl font-bold text-white">{{ stats.subscribers|default:"0" }}</p>
+                <p class="text-xs text-slate-400">Subscribers</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <a href="{% url 'admin_portal:push_notifications' %}" class="glass rounded-xl p-5 card-hover group">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-lg bg-cyan-500/20 flex items-center justify-center group-hover:bg-cyan-500/30 transition-colors">
+                <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+            </div>
+            <div>
+                <h3 class="text-white font-medium">Push Notifications</h3>
+                <p class="text-xs text-slate-400">Send real-time alerts</p>
+            </div>
+        </div>
+    </a>
+    <a href="{% url 'admin_portal:newsletters' %}" class="glass rounded-xl p-5 card-hover group">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-lg bg-pink-500/20 flex items-center justify-center group-hover:bg-pink-500/30 transition-colors">
+                <svg class="w-6 h-6 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+            </div>
+            <div>
+                <h3 class="text-white font-medium">Newsletters</h3>
+                <p class="text-xs text-slate-400">Manage subscriptions</p>
+            </div>
+        </div>
+    </a>
+    <a href="{% url 'admin_portal:blast_emails' %}" class="glass rounded-xl p-5 card-hover group">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-lg bg-amber-500/20 flex items-center justify-center group-hover:bg-amber-500/30 transition-colors">
+                <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
+            </div>
+            <div>
+                <h3 class="text-white font-medium">Blast Emails</h3>
+                <p class="text-xs text-slate-400">Mass email campaigns</p>
+            </div>
+        </div>
+    </a>
+    <a href="{% url 'admin_portal:email_templates' %}" class="glass rounded-xl p-5 card-hover group">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-lg bg-purple-500/20 flex items-center justify-center group-hover:bg-purple-500/30 transition-colors">
+                <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg>
+            </div>
+            <div>
+                <h3 class="text-white font-medium">Email Templates</h3>
+                <p class="text-xs text-slate-400">Design & manage</p>
+            </div>
+        </div>
+    </a>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Recent Communications -->
+    <div class="glass rounded-xl p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-white">Recent Communications</h3>
+            <a href="{% url 'admin_portal:email_logs' %}" class="text-sm text-purple-400 hover:text-purple-300">View All</a>
+        </div>
+        <div class="space-y-3">
+            {% for comm in recent_communications|slice:":5" %}
+            <div class="flex items-center gap-4 p-3 rounded-lg bg-white/5 hover:bg-white/10 transition-all">
+                <div class="w-8 h-8 rounded-lg flex items-center justify-center
+                    {% if comm.type == 'push' %}bg-cyan-500/20
+                    {% elif comm.type == 'email' %}bg-purple-500/20
+                    {% elif comm.type == 'newsletter' %}bg-pink-500/20
+                    {% else %}bg-amber-500/20{% endif %}">
+                    {% if comm.type == 'push' %}
+                    <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                    {% elif comm.type == 'email' %}
+                    <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    {% else %}
+                    <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6"/></svg>
+                    {% endif %}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm text-white truncate">{{ comm.subject }}</p>
+                    <p class="text-xs text-slate-500">{{ comm.sent_at|timesince }} ago • {{ comm.recipients }} recipients</p>
+                </div>
+                <span class="px-2 py-1 text-xs rounded-full {% if comm.status == 'sent' %}bg-emerald-500/20 text-emerald-400{% elif comm.status == 'failed' %}bg-red-500/20 text-red-400{% else %}bg-amber-500/20 text-amber-400{% endif %}">
+                    {{ comm.status|title }}
+                </span>
+            </div>
+            {% empty %}
+            <p class="text-center text-slate-500 py-8">No recent communications</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Engagement Stats -->
+    <div class="glass rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Engagement Overview</h3>
+        <div class="grid grid-cols-2 gap-4 mb-6">
+            <div class="p-4 rounded-lg bg-white/5">
+                <p class="text-2xl font-bold text-emerald-400">{{ engagement.open_rate|default:"0" }}%</p>
+                <p class="text-xs text-slate-400">Open Rate</p>
+            </div>
+            <div class="p-4 rounded-lg bg-white/5">
+                <p class="text-2xl font-bold text-cyan-400">{{ engagement.click_rate|default:"0" }}%</p>
+                <p class="text-xs text-slate-400">Click Rate</p>
+            </div>
+            <div class="p-4 rounded-lg bg-white/5">
+                <p class="text-2xl font-bold text-purple-400">{{ engagement.bounce_rate|default:"0" }}%</p>
+                <p class="text-xs text-slate-400">Bounce Rate</p>
+            </div>
+            <div class="p-4 rounded-lg bg-white/5">
+                <p class="text-2xl font-bold text-pink-400">{{ engagement.unsubscribe_rate|default:"0" }}%</p>
+                <p class="text-xs text-slate-400">Unsubscribe Rate</p>
+            </div>
+        </div>
+        <div class="p-4 rounded-lg bg-purple-500/10 border border-purple-500/20">
+            <div class="flex items-center gap-2 mb-2">
+                <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="text-sm font-medium text-purple-400">Best Performing</span>
+            </div>
+            <p class="text-sm text-slate-300">{{ top_campaign.name|default:"No campaigns yet" }}</p>
+            <p class="text-xs text-slate-500">{{ top_campaign.open_rate|default:"0" }}% open rate • {{ top_campaign.click_rate|default:"0" }}% click rate</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,68 @@
+{% extends "admin_portal/layouts/base.html" %}
+
+{% block title %}Opportunities{% endblock %}
+{% block page_title %}Opportunities{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+    <div class="flex items-center gap-3">
+        <span class="text-sm text-slate-400">Total: {{ opportunities|length|default:"0" }} opportunities</span>
+    </div>
+    <div class="flex items-center gap-3">
+        <div class="relative">
+            <input type="text" placeholder="Search opportunities..." class="bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-2 pl-10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 w-64">
+            <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+    </div>
+</div>
+
+<!-- Table -->
+<div class="glass rounded-xl overflow-hidden">
+    <table class="w-full">
+        <thead>
+            <tr class="border-b border-slate-700/50">
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Title</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Organization</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Type</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Status</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Applications</th>
+                <th class="text-right p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-700/30">
+            {% for opp in opportunities %}
+            <tr class="hover:bg-white/5 transition-colors">
+                <td class="p-4">
+                    <p class="text-sm font-medium text-white">{{ opp.title|truncatechars:40 }}</p>
+                    <p class="text-xs text-slate-500">{{ opp.location|default:"Remote" }}</p>
+                </td>
+                <td class="p-4 text-sm text-slate-300">{{ opp.organization.name|default:"N/A" }}</td>
+                <td class="p-4">
+                    <span class="px-2 py-1 text-xs rounded-full bg-purple-500/20 text-purple-400">{{ opp.opportunity_type|default:"Job" }}</span>
+                </td>
+                <td class="p-4">
+                    <span class="px-2 py-1 text-xs rounded-full {% if opp.status == 'active' %}bg-emerald-500/20 text-emerald-400{% else %}bg-slate-500/20 text-slate-400{% endif %}">
+                        {{ opp.status|title }}
+                    </span>
+                </td>
+                <td class="p-4 text-sm text-slate-300">{{ opp.applications_count|default:"0" }}</td>
+                <td class="p-4 text-right">
+                    <a href="{% url 'admin_portal:opportunity_detail' opp.id %}" class="p-2 hover:bg-white/10 rounded-lg transition-colors inline-block">
+                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="p-8 text-center text-slate-500">
+                    <svg class="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    <p>No opportunities found</p>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+

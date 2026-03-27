@@ -1,0 +1,39 @@
+{% extends "admin_portal/layouts/base.html" %}
+{% block title %}Audit Log{% endblock %}
+{% block page_title %}Audit Log{% endblock %}
+
+{% block content %}
+<div class="glass rounded-xl overflow-hidden">
+    <table class="w-full">
+        <thead>
+            <tr class="border-b border-slate-700/50">
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Action</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Actor</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Resource</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">IP Address</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Timestamp</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-700/30">
+            {% for log in audit_logs %}
+            <tr class="hover:bg-white/5 transition-colors">
+                <td class="p-4">
+                    <span class="px-2 py-1 text-xs rounded-full {% if log.action == 'create' %}bg-emerald-500/20 text-emerald-400{% elif log.action == 'delete' %}bg-red-500/20 text-red-400{% else %}bg-amber-500/20 text-amber-400{% endif %}">
+                        {{ log.action|upper }}
+                    </span>
+                </td>
+                <td class="p-4 text-sm text-white">{{ log.actor.email|default:"System" }}</td>
+                <td class="p-4 text-sm text-slate-300">{{ log.resource_type }}: {{ log.resource_id|slice:":8" }}</td>
+                <td class="p-4 text-sm font-mono text-slate-400">{{ log.ip_address }}</td>
+                <td class="p-4 text-sm text-slate-400">{{ log.created_at|date:"M d, Y H:i:s" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="p-8 text-center text-slate-500">No audit logs found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+

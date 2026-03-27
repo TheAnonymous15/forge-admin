@@ -1,0 +1,40 @@
+{% extends "admin_portal/layouts/base.html" %}
+{% block title %}Match Scores{% endblock %}
+{% block page_title %}Match Scores{% endblock %}
+
+{% block content %}
+<div class="glass rounded-xl overflow-hidden">
+    <table class="w-full">
+        <thead>
+            <tr class="border-b border-slate-700/50">
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Talent</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Opportunity</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Score</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Matched At</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-700/30">
+            {% for match in matches %}
+            <tr class="hover:bg-white/5 transition-colors">
+                <td class="p-4 text-sm text-white">{{ match.talent.user.email }}</td>
+                <td class="p-4 text-sm text-slate-300">{{ match.opportunity.title|truncatechars:30 }}</td>
+                <td class="p-4">
+                    <div class="flex items-center gap-2">
+                        <div class="w-16 h-2 bg-slate-700 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-purple-500 to-pink-500" style="width: {{ match.score }}%"></div>
+                        </div>
+                        <span class="text-sm text-white">{{ match.score }}%</span>
+                    </div>
+                </td>
+                <td class="p-4 text-sm text-slate-400">{{ match.created_at|date:"M d, Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="p-8 text-center text-slate-500">No match scores found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+

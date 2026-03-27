@@ -1,0 +1,238 @@
+{% extends "admin_portal/layouts/base.html" %}
+{% block title %}General Settings{% endblock %}
+{% block page_title %}General Settings{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Main Settings -->
+    <div class="lg:col-span-2 space-y-6">
+        <!-- Site Information -->
+        <div class="glass rounded-xl p-6">
+            <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+                Site Information
+            </h3>
+            <form class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2">Site Name</label>
+                        <input type="text" name="site_name" value="{{ settings.site_name|default:'ForgeForth Africa' }}" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2">Site URL</label>
+                        <input type="url" name="site_url" value="{{ settings.site_url }}" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition-colors">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">Site Description</label>
+                    <textarea name="site_description" rows="3" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 transition-colors resize-none">{{ settings.site_description }}</textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2">Contact Email</label>
+                        <input type="email" name="contact_email" value="{{ settings.contact_email }}" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2">Support Email</label>
+                        <input type="email" name="support_email" value="{{ settings.support_email }}" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition-colors">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">Support Phone</label>
+                    <input type="tel" name="support_phone" value="{{ settings.support_phone }}" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition-colors">
+                </div>
+            </form>
+        </div>
+
+        <!-- Regional Settings -->
+        <div class="glass rounded-xl p-6">
+            <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Regional Settings
+            </h3>
+            <form class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2">Default Language</label>
+                        <select name="default_language" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition-colors">
+                            <option value="en" {% if settings.default_language == 'en' %}selected{% endif %}>English</option>
+                            <option value="fr" {% if settings.default_language == 'fr' %}selected{% endif %}>French</option>
+                            <option value="sw" {% if settings.default_language == 'sw' %}selected{% endif %}>Swahili</option>
+                            <option value="pt" {% if settings.default_language == 'pt' %}selected{% endif %}>Portuguese</option>
+                            <option value="ar" {% if settings.default_language == 'ar' %}selected{% endif %}>Arabic</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2">Timezone</label>
+                        <select name="timezone" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition-colors">
+                            <option value="Africa/Johannesburg" {% if settings.timezone == 'Africa/Johannesburg' %}selected{% endif %}>Africa/Johannesburg (SAST)</option>
+                            <option value="Africa/Lagos" {% if settings.timezone == 'Africa/Lagos' %}selected{% endif %}>Africa/Lagos (WAT)</option>
+                            <option value="Africa/Nairobi" {% if settings.timezone == 'Africa/Nairobi' %}selected{% endif %}>Africa/Nairobi (EAT)</option>
+                            <option value="Africa/Cairo" {% if settings.timezone == 'Africa/Cairo' %}selected{% endif %}>Africa/Cairo (EET)</option>
+                            <option value="UTC">UTC</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2">Date Format</label>
+                        <select name="date_format" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition-colors">
+                            <option value="d/m/Y">DD/MM/YYYY</option>
+                            <option value="m/d/Y">MM/DD/YYYY</option>
+                            <option value="Y-m-d">YYYY-MM-DD</option>
+                            <option value="d M Y">DD Mon YYYY</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2">Default Currency</label>
+                        <select name="currency" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition-colors">
+                            <option value="ZAR">ZAR - South African Rand</option>
+                            <option value="USD">USD - US Dollar</option>
+                            <option value="EUR">EUR - Euro</option>
+                            <option value="GBP">GBP - British Pound</option>
+                            <option value="NGN">NGN - Nigerian Naira</option>
+                            <option value="KES">KES - Kenyan Shilling</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Security Settings -->
+        <div class="glass rounded-xl p-6">
+            <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                Security Settings
+            </h3>
+            <div class="space-y-4">
+                <div class="flex items-center justify-between p-4 rounded-lg bg-white/5">
+                    <div>
+                        <h4 class="text-white font-medium">Require 2FA for Admins</h4>
+                        <p class="text-xs text-slate-400">All admin users must enable two-factor authentication</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" name="require_2fa" class="sr-only peer" {% if settings.require_2fa %}checked{% endif %}>
+                        <div class="w-11 h-6 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-500"></div>
+                    </label>
+                </div>
+                <div class="flex items-center justify-between p-4 rounded-lg bg-white/5">
+                    <div>
+                        <h4 class="text-white font-medium">Force SSL</h4>
+                        <p class="text-xs text-slate-400">Redirect all HTTP requests to HTTPS</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" name="force_ssl" class="sr-only peer" {% if settings.force_ssl %}checked{% endif %}>
+                        <div class="w-11 h-6 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-500"></div>
+                    </label>
+                </div>
+                <div class="flex items-center justify-between p-4 rounded-lg bg-white/5">
+                    <div>
+                        <h4 class="text-white font-medium">Session Timeout</h4>
+                        <p class="text-xs text-slate-400">Auto logout after inactivity</p>
+                    </div>
+                    <select name="session_timeout" class="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500 transition-colors">
+                        <option value="30">30 minutes</option>
+                        <option value="60">1 hour</option>
+                        <option value="120">2 hours</option>
+                        <option value="480">8 hours</option>
+                        <option value="1440">24 hours</option>
+                    </select>
+                </div>
+                <div class="flex items-center justify-between p-4 rounded-lg bg-white/5">
+                    <div>
+                        <h4 class="text-white font-medium">Rate Limiting</h4>
+                        <p class="text-xs text-slate-400">Limit API requests per minute</p>
+                    </div>
+                    <input type="number" name="rate_limit" value="{{ settings.rate_limit|default:100 }}" class="w-24 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white text-center focus:outline-none focus:border-purple-500 transition-colors">
+                </div>
+            </div>
+        </div>
+
+        <!-- Save Button -->
+        <div class="flex justify-end">
+            <button type="submit" class="px-6 py-3 bg-purple-500/20 border border-purple-500/30 text-purple-400 text-sm font-medium rounded-lg hover:bg-purple-500/30 transition-colors flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                Save Settings
+            </button>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="space-y-6">
+        <!-- Quick Links -->
+        <div class="glass rounded-xl p-6">
+            <h3 class="text-sm font-semibold text-white mb-4">Quick Settings</h3>
+            <nav class="space-y-1">
+                <a href="{% url 'admin_portal:settings_general' %}" class="flex items-center gap-3 p-2 rounded-lg bg-purple-500/10 text-purple-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span class="text-sm">General</span>
+                </a>
+                <a href="{% url 'admin_portal:settings_admins' %}" class="flex items-center gap-3 p-2 rounded-lg text-slate-400 hover:bg-white/5 hover:text-white transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    <span class="text-sm">Admin Users</span>
+                </a>
+                <a href="{% url 'admin_portal:settings_system' %}" class="flex items-center gap-3 p-2 rounded-lg text-slate-400 hover:bg-white/5 hover:text-white transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg>
+                    <span class="text-sm">System</span>
+                </a>
+                <a href="{% url 'admin_portal:audit_logs' %}" class="flex items-center gap-3 p-2 rounded-lg text-slate-400 hover:bg-white/5 hover:text-white transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                    <span class="text-sm">Audit Logs</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- System Status -->
+        <div class="glass rounded-xl p-6">
+            <h3 class="text-sm font-semibold text-white mb-4">System Status</h3>
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-slate-400">API Service</span>
+                    <span class="flex items-center gap-1 text-emerald-400">
+                        <span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
+                        <span class="text-xs">Online</span>
+                    </span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-slate-400">Database</span>
+                    <span class="flex items-center gap-1 text-emerald-400">
+                        <span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
+                        <span class="text-xs">Connected</span>
+                    </span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-slate-400">Cache</span>
+                    <span class="flex items-center gap-1 text-emerald-400">
+                        <span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
+                        <span class="text-xs">Active</span>
+                    </span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-slate-400">Storage</span>
+                    <span class="text-xs text-slate-400">{{ storage_used|default:"0" }}% used</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Platform Version -->
+        <div class="glass rounded-xl p-6">
+            <h3 class="text-sm font-semibold text-white mb-4">Platform Info</h3>
+            <div class="space-y-2 text-sm">
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Version</span>
+                    <span class="text-white">{{ version|default:"1.0.0" }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Environment</span>
+                    <span class="{% if is_production %}text-emerald-400{% else %}text-amber-400{% endif %}">{{ environment|default:"Development" }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Last Updated</span>
+                    <span class="text-white">{{ last_updated|date:"M d, Y"|default:"N/A" }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

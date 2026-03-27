@@ -1,0 +1,32 @@
+{% extends "admin_portal/layouts/base.html" %}
+{% block title %}Engagement Analytics{% endblock %}
+{% block page_title %}Engagement Analytics{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+    <div class="glass rounded-xl p-5">
+        <p class="text-xs text-slate-400 mb-1">Applications</p>
+        <p class="text-2xl font-bold text-white">{{ stats.applications|default:"0" }}</p>
+    </div>
+    <div class="glass rounded-xl p-5">
+        <p class="text-xs text-slate-400 mb-1">Profile Views</p>
+        <p class="text-2xl font-bold text-white">{{ stats.profile_views|default:"0" }}</p>
+    </div>
+    <div class="glass rounded-xl p-5">
+        <p class="text-xs text-slate-400 mb-1">Messages Sent</p>
+        <p class="text-2xl font-bold text-white">{{ stats.messages|default:"0" }}</p>
+    </div>
+    <div class="glass rounded-xl p-5">
+        <p class="text-xs text-slate-400 mb-1">Saved Jobs</p>
+        <p class="text-2xl font-bold text-white">{{ stats.saved_jobs|default:"0" }}</p>
+    </div>
+</div>
+
+<div class="glass rounded-xl p-6">
+    <h3 class="text-white font-medium mb-4">Feature Usage</h3>
+    <div class="h-64 flex items-center justify-center text-slate-500">
+        <p>Chart visualization would appear here</p>
+    </div>
+</div>
+{% endblock %}
+

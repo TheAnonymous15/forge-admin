@@ -1,0 +1,39 @@
+{% extends "admin_portal/layouts/base.html" %}
+{% block title %}Recommendations{% endblock %}
+{% block page_title %}Recommendations{% endblock %}
+
+{% block content %}
+<div class="glass rounded-xl overflow-hidden">
+    <table class="w-full">
+        <thead>
+            <tr class="border-b border-slate-700/50">
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">User</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Type</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Target</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Status</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Created</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-700/30">
+            {% for rec in recommendations %}
+            <tr class="hover:bg-white/5 transition-colors">
+                <td class="p-4 text-sm text-white">{{ rec.user.email }}</td>
+                <td class="p-4"><span class="px-2 py-1 text-xs rounded-full bg-purple-500/20 text-purple-400">{{ rec.rec_type|title }}</span></td>
+                <td class="p-4 text-sm text-slate-300">{{ rec.target_id|slice:":8" }}</td>
+                <td class="p-4">
+                    <span class="px-2 py-1 text-xs rounded-full {% if rec.is_clicked %}bg-emerald-500/20 text-emerald-400{% elif rec.is_dismissed %}bg-red-500/20 text-red-400{% else %}bg-slate-500/20 text-slate-400{% endif %}">
+                        {% if rec.is_clicked %}Clicked{% elif rec.is_dismissed %}Dismissed{% else %}Pending{% endif %}
+                    </span>
+                </td>
+                <td class="p-4 text-sm text-slate-400">{{ rec.created_at|date:"M d, Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="p-8 text-center text-slate-500">No recommendations found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+

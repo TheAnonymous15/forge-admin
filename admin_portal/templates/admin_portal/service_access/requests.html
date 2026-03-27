@@ -1,0 +1,568 @@
+{% extends "admin_portal/layouts/base.html" %}
+{% load static %}
+
+{% block title %}Service Access Requests{% endblock %}
+
+{% block content %}
+<div class="p-6">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h1 class="text-2xl font-semibold text-white">Service Access Requests</h1>
+            <p class="text-gray-400 text-sm mt-1">Manage access requests for API Service and Data Layer</p>
+        </div>
+        <div class="flex gap-3">
+            <button onclick="loadRequests()" class="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-gray-300 text-sm transition-colors">
+                <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                Refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-400 text-xs uppercase tracking-wide">Pending</p>
+                    <p class="text-2xl font-bold text-amber-400 mt-1" id="statPending">-</p>
+                </div>
+                <div class="w-10 h-10 bg-amber-500/20 rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-400 text-xs uppercase tracking-wide">Approved</p>
+                    <p class="text-2xl font-bold text-emerald-400 mt-1" id="statApproved">-</p>
+                </div>
+                <div class="w-10 h-10 bg-emerald-500/20 rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-400 text-xs uppercase tracking-wide">Rejected</p>
+                    <p class="text-2xl font-bold text-red-400 mt-1" id="statRejected">-</p>
+                </div>
+                <div class="w-10 h-10 bg-red-500/20 rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-400 text-xs uppercase tracking-wide">Total</p>
+                    <p class="text-2xl font-bold text-white mt-1" id="statTotal">-</p>
+                </div>
+                <div class="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="flex flex-wrap gap-3 mb-6">
+        <select id="filterStatus" onchange="loadRequests()" class="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-gray-300 text-sm focus:outline-none focus:border-purple-500/50">
+            <option value="">All Status</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+        </select>
+        <select id="filterService" onchange="loadRequests()" class="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-gray-300 text-sm focus:outline-none focus:border-purple-500/50">
+            <option value="">All Services</option>
+            <option value="api_service">API Service</option>
+            <option value="data_layer">Data Layer</option>
+        </select>
+    </div>
+
+    <!-- Requests Table -->
+    <div class="bg-white/5 backdrop-blur border border-white/10 rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-white/5 border-b border-white/10">
+                    <tr>
+                        <th class="text-left px-4 py-3 text-gray-400 text-xs uppercase tracking-wide font-medium">Applicant</th>
+                        <th class="text-left px-4 py-3 text-gray-400 text-xs uppercase tracking-wide font-medium">Service</th>
+                        <th class="text-left px-4 py-3 text-gray-400 text-xs uppercase tracking-wide font-medium">Role</th>
+                        <th class="text-left px-4 py-3 text-gray-400 text-xs uppercase tracking-wide font-medium">Status</th>
+                        <th class="text-left px-4 py-3 text-gray-400 text-xs uppercase tracking-wide font-medium">Date</th>
+                        <th class="text-right px-4 py-3 text-gray-400 text-xs uppercase tracking-wide font-medium">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="requestsTable">
+                    <tr>
+                        <td colspan="6" class="px-4 py-8 text-center text-gray-500">
+                            <svg class="w-8 h-8 mx-auto mb-2 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                            Loading requests...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Request Details Modal -->
+<div id="detailsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div class="relative bg-[#0d1321] border border-white/10 rounded-2xl p-6 w-full max-w-lg mx-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <button onclick="closeDetailsModal()" class="absolute top-4 right-4 text-gray-500 hover:text-white transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+
+        <h3 class="text-lg font-semibold text-white mb-4">Request Details</h3>
+
+        <div id="modalContent">
+            <!-- Content will be loaded dynamically -->
+        </div>
+    </div>
+</div>
+
+<!-- Approve Modal -->
+<div id="approveModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div class="relative bg-[#0d1321] border border-white/10 rounded-2xl p-6 w-full max-w-md mx-4 shadow-2xl">
+        <button onclick="closeApproveModal()" class="absolute top-4 right-4 text-gray-500 hover:text-white transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+
+        <h3 class="text-lg font-semibold text-white mb-4">Approve Request</h3>
+
+        <form id="approveForm" onsubmit="submitApproval(event)">
+            <input type="hidden" id="approveRequestId" name="request_id">
+
+            <div class="mb-4">
+                <label class="block text-gray-400 text-xs uppercase tracking-wide mb-2">Grant Role</label>
+                <select id="grantedRole" name="granted_role" class="w-full px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-emerald-500/50">
+                    <option value="viewer">Read-Only Viewer</option>
+                    <option value="developer">Developer</option>
+                    <option value="admin">Administrator</option>
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-gray-400 text-xs uppercase tracking-wide mb-2">Notes (Optional)</label>
+                <textarea name="notes" rows="2" class="w-full px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm placeholder-gray-600 focus:outline-none focus:border-emerald-500/50 resize-none" placeholder="Add any notes..."></textarea>
+            </div>
+
+            <div id="approveError" class="hidden mb-4 p-2 rounded-lg text-xs bg-red-900/30 text-red-400 border border-red-800/50"></div>
+
+            <div class="flex gap-3">
+                <button type="button" onclick="closeApproveModal()" class="flex-1 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-gray-300 text-sm transition-colors">Cancel</button>
+                <button type="submit" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 rounded-lg text-white text-sm transition-colors">Approve & Create User</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Reject Modal -->
+<div id="rejectModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div class="relative bg-[#0d1321] border border-white/10 rounded-2xl p-6 w-full max-w-md mx-4 shadow-2xl">
+        <button onclick="closeRejectModal()" class="absolute top-4 right-4 text-gray-500 hover:text-white transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+
+        <h3 class="text-lg font-semibold text-white mb-4">Reject Request</h3>
+
+        <form id="rejectForm" onsubmit="submitRejection(event)">
+            <input type="hidden" id="rejectRequestId" name="request_id">
+
+            <div class="mb-4">
+                <label class="block text-gray-400 text-xs uppercase tracking-wide mb-2">Rejection Reason *</label>
+                <textarea name="reason" required rows="3" class="w-full px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm placeholder-gray-600 focus:outline-none focus:border-red-500/50 resize-none" placeholder="Provide a reason for rejection..."></textarea>
+            </div>
+
+            <div id="rejectError" class="hidden mb-4 p-2 rounded-lg text-xs bg-red-900/30 text-red-400 border border-red-800/50"></div>
+
+            <div class="flex gap-3">
+                <button type="button" onclick="closeRejectModal()" class="flex-1 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-gray-300 text-sm transition-colors">Cancel</button>
+                <button type="submit" class="flex-1 py-2 bg-red-600 hover:bg-red-700 rounded-lg text-white text-sm transition-colors">Reject Request</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Credentials Modal (shown after approval) -->
+<div id="credentialsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div class="relative bg-[#0d1321] border border-white/10 rounded-2xl p-6 w-full max-w-md mx-4 shadow-2xl">
+        <h3 class="text-lg font-semibold text-white mb-2">User Created Successfully</h3>
+        <p class="text-gray-400 text-xs mb-4">Save these credentials - the password will not be shown again!</p>
+
+        <div class="bg-emerald-900/20 border border-emerald-700/30 rounded-lg p-4 mb-4">
+            <div class="mb-3">
+                <label class="text-gray-400 text-xs">Username</label>
+                <p class="text-white font-mono" id="newUsername">-</p>
+            </div>
+            <div class="mb-3">
+                <label class="text-gray-400 text-xs">Email</label>
+                <p class="text-white font-mono" id="newEmail">-</p>
+            </div>
+            <div>
+                <label class="text-gray-400 text-xs">Temporary Password</label>
+                <div class="flex items-center gap-2">
+                    <p class="text-emerald-400 font-mono" id="newPassword">-</p>
+                    <button onclick="copyPassword()" class="text-gray-400 hover:text-white">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <button onclick="closeCredentialsModal()" class="w-full py-2 bg-white/10 hover:bg-white/15 border border-white/20 rounded-lg text-white text-sm transition-colors">
+            Close
+        </button>
+    </div>
+</div>
+
+<script>
+const DATA_LAYER_URL = '{{ data_layer_url|default:"http://localhost:9005" }}';
+const ADMIN_USERNAME = '{{ request.session.admin_username|default:"admin" }}';
+
+let allRequests = [];
+
+// Load requests on page load
+document.addEventListener('DOMContentLoaded', loadRequests);
+
+async function loadRequests() {
+    const statusFilter = document.getElementById('filterStatus').value;
+    const serviceFilter = document.getElementById('filterService').value;
+
+    let url = `${DATA_LAYER_URL}/api/v1/service-auth/access-requests/?`;
+    if (statusFilter) url += `status=${statusFilter}&`;
+    if (serviceFilter) url += `service_type=${serviceFilter}&`;
+
+    try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.success) {
+            allRequests = data.requests;
+            renderRequests(data.requests);
+            updateStats(data.requests);
+        }
+    } catch (err) {
+        console.error('Error loading requests:', err);
+        document.getElementById('requestsTable').innerHTML = `
+            <tr>
+                <td colspan="6" class="px-4 py-8 text-center text-red-400">
+                    Failed to load requests. Is the Data Layer running?
+                </td>
+            </tr>
+        `;
+    }
+}
+
+function renderRequests(requests) {
+    const tbody = document.getElementById('requestsTable');
+
+    if (requests.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="px-4 py-8 text-center text-gray-500">
+                    No access requests found
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    tbody.innerHTML = requests.map(req => `
+        <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+            <td class="px-4 py-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center text-purple-400 text-xs font-medium">
+                        ${req.full_name.charAt(0)}
+                    </div>
+                    <div>
+                        <p class="text-white text-sm font-medium">${req.full_name}</p>
+                        <p class="text-gray-500 text-xs">${req.email}</p>
+                    </div>
+                </div>
+            </td>
+            <td class="px-4 py-3">
+                <span class="px-2 py-1 rounded text-xs ${req.service_type === 'api_service' ? 'bg-purple-500/20 text-purple-400' : 'bg-emerald-500/20 text-emerald-400'}">
+                    ${req.service_type === 'api_service' ? 'API Service' : 'Data Layer'}
+                </span>
+            </td>
+            <td class="px-4 py-3 text-gray-300 text-sm capitalize">${req.requested_role}</td>
+            <td class="px-4 py-3">
+                <span class="px-2 py-1 rounded text-xs ${getStatusClass(req.status)}">
+                    ${req.status.charAt(0).toUpperCase() + req.status.slice(1)}
+                </span>
+            </td>
+            <td class="px-4 py-3 text-gray-400 text-sm">${formatDate(req.created_at)}</td>
+            <td class="px-4 py-3 text-right">
+                <div class="flex items-center justify-end gap-2">
+                    <button onclick="viewDetails('${req.id}')" class="p-1.5 hover:bg-white/10 rounded text-gray-400 hover:text-white transition-colors" title="View Details">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                        </svg>
+                    </button>
+                    ${req.status === 'pending' ? `
+                        <button onclick="openApproveModal('${req.id}', '${req.requested_role}')" class="p-1.5 hover:bg-emerald-500/20 rounded text-emerald-400 hover:text-emerald-300 transition-colors" title="Approve">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </button>
+                        <button onclick="openRejectModal('${req.id}')" class="p-1.5 hover:bg-red-500/20 rounded text-red-400 hover:text-red-300 transition-colors" title="Reject">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    ` : ''}
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function updateStats(requests) {
+    const pending = requests.filter(r => r.status === 'pending').length;
+    const approved = requests.filter(r => r.status === 'approved').length;
+    const rejected = requests.filter(r => r.status === 'rejected').length;
+
+    document.getElementById('statPending').textContent = pending;
+    document.getElementById('statApproved').textContent = approved;
+    document.getElementById('statRejected').textContent = rejected;
+    document.getElementById('statTotal').textContent = requests.length;
+}
+
+function getStatusClass(status) {
+    switch(status) {
+        case 'pending': return 'bg-amber-500/20 text-amber-400';
+        case 'approved': return 'bg-emerald-500/20 text-emerald-400';
+        case 'rejected': return 'bg-red-500/20 text-red-400';
+        default: return 'bg-gray-500/20 text-gray-400';
+    }
+}
+
+function formatDate(isoString) {
+    return new Date(isoString).toLocaleDateString('en-ZA', {
+        year: 'numeric', month: 'short', day: 'numeric'
+    });
+}
+
+function viewDetails(requestId) {
+    const req = allRequests.find(r => r.id === requestId);
+    if (!req) return;
+
+    document.getElementById('modalContent').innerHTML = `
+        <div class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-gray-500 text-xs">Full Name</label>
+                    <p class="text-white">${req.full_name}</p>
+                </div>
+                <div>
+                    <label class="text-gray-500 text-xs">Email</label>
+                    <p class="text-white">${req.email}</p>
+                </div>
+                <div>
+                    <label class="text-gray-500 text-xs">Phone</label>
+                    <p class="text-white">${req.phone || '-'}</p>
+                </div>
+                <div>
+                    <label class="text-gray-500 text-xs">Organization</label>
+                    <p class="text-white">${req.organization || '-'}</p>
+                </div>
+                <div>
+                    <label class="text-gray-500 text-xs">Job Title</label>
+                    <p class="text-white">${req.job_title || '-'}</p>
+                </div>
+                <div>
+                    <label class="text-gray-500 text-xs">Service</label>
+                    <p class="text-white">${req.service_type === 'api_service' ? 'API Service' : 'Data Layer'}</p>
+                </div>
+                <div>
+                    <label class="text-gray-500 text-xs">Requested Role</label>
+                    <p class="text-white capitalize">${req.requested_role}</p>
+                </div>
+                <div>
+                    <label class="text-gray-500 text-xs">Status</label>
+                    <span class="px-2 py-1 rounded text-xs ${getStatusClass(req.status)}">${req.status}</span>
+                </div>
+            </div>
+            <div>
+                <label class="text-gray-500 text-xs">Reason for Access</label>
+                <p class="text-white mt-1 text-sm">${req.reason}</p>
+            </div>
+            ${req.intended_use ? `
+                <div>
+                    <label class="text-gray-500 text-xs">Intended Use</label>
+                    <p class="text-white mt-1 text-sm">${req.intended_use}</p>
+                </div>
+            ` : ''}
+            ${req.reviewed_by ? `
+                <div class="pt-3 border-t border-white/10">
+                    <label class="text-gray-500 text-xs">Reviewed By</label>
+                    <p class="text-white">${req.reviewed_by} on ${formatDate(req.reviewed_at)}</p>
+                </div>
+            ` : ''}
+            ${req.rejection_reason ? `
+                <div>
+                    <label class="text-gray-500 text-xs">Rejection Reason</label>
+                    <p class="text-red-400 mt-1 text-sm">${req.rejection_reason}</p>
+                </div>
+            ` : ''}
+            ${req.created_username ? `
+                <div class="p-3 bg-emerald-900/20 border border-emerald-700/30 rounded-lg">
+                    <label class="text-emerald-400 text-xs">Created Account</label>
+                    <p class="text-white font-mono">${req.created_username}</p>
+                </div>
+            ` : ''}
+        </div>
+    `;
+
+    document.getElementById('detailsModal').classList.remove('hidden');
+    document.getElementById('detailsModal').classList.add('flex');
+}
+
+function closeDetailsModal() {
+    document.getElementById('detailsModal').classList.add('hidden');
+    document.getElementById('detailsModal').classList.remove('flex');
+}
+
+function openApproveModal(requestId, requestedRole) {
+    document.getElementById('approveRequestId').value = requestId;
+    document.getElementById('grantedRole').value = requestedRole;
+    document.getElementById('approveError').classList.add('hidden');
+    document.getElementById('approveModal').classList.remove('hidden');
+    document.getElementById('approveModal').classList.add('flex');
+}
+
+function closeApproveModal() {
+    document.getElementById('approveModal').classList.add('hidden');
+    document.getElementById('approveModal').classList.remove('flex');
+}
+
+async function submitApproval(e) {
+    e.preventDefault();
+    const requestId = document.getElementById('approveRequestId').value;
+    const form = e.target;
+    const formData = new FormData(form);
+
+    try {
+        const response = await fetch(`${DATA_LAYER_URL}/api/v1/service-auth/access-requests/${requestId}/approve/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                admin_username: ADMIN_USERNAME,
+                granted_role: formData.get('granted_role'),
+                notes: formData.get('notes'),
+            }),
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            closeApproveModal();
+            // Show credentials
+            document.getElementById('newUsername').textContent = data.user.username;
+            document.getElementById('newEmail').textContent = data.user.email;
+            document.getElementById('newPassword').textContent = data.user.temporary_password;
+            document.getElementById('credentialsModal').classList.remove('hidden');
+            document.getElementById('credentialsModal').classList.add('flex');
+            loadRequests();
+        } else {
+            document.getElementById('approveError').textContent = data.error;
+            document.getElementById('approveError').classList.remove('hidden');
+        }
+    } catch (err) {
+        document.getElementById('approveError').textContent = 'Connection error';
+        document.getElementById('approveError').classList.remove('hidden');
+    }
+}
+
+function openRejectModal(requestId) {
+    document.getElementById('rejectRequestId').value = requestId;
+    document.getElementById('rejectError').classList.add('hidden');
+    document.getElementById('rejectForm').reset();
+    document.getElementById('rejectModal').classList.remove('hidden');
+    document.getElementById('rejectModal').classList.add('flex');
+}
+
+function closeRejectModal() {
+    document.getElementById('rejectModal').classList.add('hidden');
+    document.getElementById('rejectModal').classList.remove('flex');
+}
+
+async function submitRejection(e) {
+    e.preventDefault();
+    const requestId = document.getElementById('rejectRequestId').value;
+    const form = e.target;
+    const formData = new FormData(form);
+
+    try {
+        const response = await fetch(`${DATA_LAYER_URL}/api/v1/service-auth/access-requests/${requestId}/reject/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                admin_username: ADMIN_USERNAME,
+                reason: formData.get('reason'),
+            }),
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            closeRejectModal();
+            loadRequests();
+        } else {
+            document.getElementById('rejectError').textContent = data.error;
+            document.getElementById('rejectError').classList.remove('hidden');
+        }
+    } catch (err) {
+        document.getElementById('rejectError').textContent = 'Connection error';
+        document.getElementById('rejectError').classList.remove('hidden');
+    }
+}
+
+function closeCredentialsModal() {
+    document.getElementById('credentialsModal').classList.add('hidden');
+    document.getElementById('credentialsModal').classList.remove('flex');
+}
+
+function copyPassword() {
+    const password = document.getElementById('newPassword').textContent;
+    navigator.clipboard.writeText(password);
+    alert('Password copied to clipboard!');
+}
+
+// Modal close on backdrop click
+['detailsModal', 'approveModal', 'rejectModal', 'credentialsModal'].forEach(id => {
+    document.getElementById(id).addEventListener('click', function(e) {
+        if (e.target === this) {
+            this.classList.add('hidden');
+            this.classList.remove('flex');
+        }
+    });
+});
+</script>
+{% endblock %}
+

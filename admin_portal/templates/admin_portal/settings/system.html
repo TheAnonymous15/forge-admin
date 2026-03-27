@@ -1,0 +1,256 @@
+{% extends "admin_portal/layouts/base.html" %}
+{% block title %}System Settings{% endblock %}
+{% block page_title %}System Settings{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Main Content -->
+    <div class="lg:col-span-2 space-y-6">
+        <!-- Maintenance Mode -->
+        <div class="glass rounded-xl p-6">
+            <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                Maintenance Mode
+            </h3>
+            <div class="space-y-4">
+                <div class="flex items-center justify-between p-4 rounded-lg bg-white/5">
+                    <div>
+                        <h4 class="text-white font-medium">Enable Maintenance Mode</h4>
+                        <p class="text-xs text-slate-400">When enabled, users will see a maintenance page</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" name="maintenance_mode" class="sr-only peer" {% if settings.maintenance_mode %}checked{% endif %}>
+                        <div class="w-11 h-6 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
+                    </label>
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">Maintenance Message</label>
+                    <textarea name="maintenance_message" rows="3" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 transition-colors resize-none" placeholder="We're currently performing scheduled maintenance...">{{ settings.maintenance_message }}</textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2">Expected End Time</label>
+                        <input type="datetime-local" name="maintenance_end_time" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2">Allowed IPs (comma separated)</label>
+                        <input type="text" name="maintenance_allowed_ips" placeholder="e.g., 192.168.1.1" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 transition-colors">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Caching -->
+        <div class="glass rounded-xl p-6">
+            <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
+                Cache Management
+            </h3>
+            <div class="space-y-4">
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="p-4 rounded-lg bg-white/5 text-center">
+                        <p class="text-2xl font-bold text-white">{{ cache_stats.entries|default:"0" }}</p>
+                        <p class="text-xs text-slate-400">Cache Entries</p>
+                    </div>
+                    <div class="p-4 rounded-lg bg-white/5 text-center">
+                        <p class="text-2xl font-bold text-emerald-400">{{ cache_stats.hit_rate|default:"0" }}%</p>
+                        <p class="text-xs text-slate-400">Hit Rate</p>
+                    </div>
+                    <div class="p-4 rounded-lg bg-white/5 text-center">
+                        <p class="text-2xl font-bold text-cyan-400">{{ cache_stats.size|default:"0" }} MB</p>
+                        <p class="text-xs text-slate-400">Memory Used</p>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <button type="button" onclick="clearCache('all')" class="px-4 py-2 bg-red-500/20 border border-red-500/30 text-red-400 text-sm rounded-lg hover:bg-red-500/30 transition-colors">
+                        Clear All Cache
+                    </button>
+                    <button type="button" onclick="clearCache('pages')" class="px-4 py-2 bg-amber-500/20 border border-amber-500/30 text-amber-400 text-sm rounded-lg hover:bg-amber-500/30 transition-colors">
+                        Clear Page Cache
+                    </button>
+                    <button type="button" onclick="clearCache('api')" class="px-4 py-2 bg-cyan-500/20 border border-cyan-500/30 text-cyan-400 text-sm rounded-lg hover:bg-cyan-500/30 transition-colors">
+                        Clear API Cache
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Background Jobs -->
+        <div class="glass rounded-xl p-6">
+            <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                Background Jobs
+            </h3>
+            <div class="space-y-4">
+                <div class="flex items-center justify-between p-4 rounded-lg bg-white/5">
+                    <div>
+                        <h4 class="text-white font-medium">Enable Background Processing</h4>
+                        <p class="text-xs text-slate-400">Process tasks asynchronously</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" name="background_jobs_enabled" class="sr-only peer" checked>
+                        <div class="w-11 h-6 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-500"></div>
+                    </label>
+                </div>
+                <div class="grid grid-cols-4 gap-4 text-center">
+                    <div class="p-3 rounded-lg bg-white/5">
+                        <p class="text-lg font-bold text-white">{{ job_stats.queued|default:"0" }}</p>
+                        <p class="text-xs text-slate-400">Queued</p>
+                    </div>
+                    <div class="p-3 rounded-lg bg-white/5">
+                        <p class="text-lg font-bold text-cyan-400">{{ job_stats.processing|default:"0" }}</p>
+                        <p class="text-xs text-slate-400">Processing</p>
+                    </div>
+                    <div class="p-3 rounded-lg bg-white/5">
+                        <p class="text-lg font-bold text-emerald-400">{{ job_stats.completed|default:"0" }}</p>
+                        <p class="text-xs text-slate-400">Completed</p>
+                    </div>
+                    <div class="p-3 rounded-lg bg-white/5">
+                        <p class="text-lg font-bold text-red-400">{{ job_stats.failed|default:"0" }}</p>
+                        <p class="text-xs text-slate-400">Failed</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logging -->
+        <div class="glass rounded-xl p-6">
+            <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                Logging Configuration
+            </h3>
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2">Log Level</label>
+                        <select name="log_level" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition-colors">
+                            <option value="DEBUG">DEBUG</option>
+                            <option value="INFO" selected>INFO</option>
+                            <option value="WARNING">WARNING</option>
+                            <option value="ERROR">ERROR</option>
+                            <option value="CRITICAL">CRITICAL</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2">Log Retention (days)</label>
+                        <input type="number" name="log_retention_days" value="30" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition-colors">
+                    </div>
+                </div>
+                <div class="flex items-center gap-6">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="log_api_requests" checked class="w-4 h-4 rounded bg-white/5 border-white/20 text-purple-500 focus:ring-purple-500">
+                        <span class="text-sm text-slate-400">Log API Requests</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="log_errors_to_sentry" class="w-4 h-4 rounded bg-white/5 border-white/20 text-purple-500 focus:ring-purple-500">
+                        <span class="text-sm text-slate-400">Send Errors to Sentry</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Save Button -->
+        <div class="flex justify-end">
+            <button type="submit" class="px-6 py-3 bg-purple-500/20 border border-purple-500/30 text-purple-400 text-sm font-medium rounded-lg hover:bg-purple-500/30 transition-colors flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                Save System Settings
+            </button>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="space-y-6">
+        <!-- Quick Actions -->
+        <div class="glass rounded-xl p-6">
+            <h3 class="text-sm font-semibold text-white mb-4">Quick Actions</h3>
+            <div class="space-y-2">
+                <button onclick="restartServices()" class="w-full flex items-center gap-3 p-3 rounded-lg bg-white/5 text-slate-400 hover:bg-amber-500/10 hover:text-amber-400 transition-colors text-left">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    <span class="text-sm">Restart Services</span>
+                </button>
+                <button onclick="runDiagnostics()" class="w-full flex items-center gap-3 p-3 rounded-lg bg-white/5 text-slate-400 hover:bg-cyan-500/10 hover:text-cyan-400 transition-colors text-left">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                    <span class="text-sm">Run Diagnostics</span>
+                </button>
+                <button onclick="downloadLogs()" class="w-full flex items-center gap-3 p-3 rounded-lg bg-white/5 text-slate-400 hover:bg-purple-500/10 hover:text-purple-400 transition-colors text-left">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span class="text-sm">Download Logs</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- System Health -->
+        <div class="glass rounded-xl p-6">
+            <h3 class="text-sm font-semibold text-white mb-4">System Health</h3>
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-slate-400">CPU Usage</span>
+                    <span class="text-sm text-white">{{ system_health.cpu|default:"N/A" }}</span>
+                </div>
+                <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-emerald-500 rounded-full" style="width: {{ system_health.cpu|default:0 }}%"></div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-slate-400">Memory Usage</span>
+                    <span class="text-sm text-white">{{ system_health.memory|default:"N/A" }}</span>
+                </div>
+                <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-cyan-500 rounded-full" style="width: {{ system_health.memory|default:0 }}%"></div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-slate-400">Disk Usage</span>
+                    <span class="text-sm text-white">{{ system_health.disk|default:"N/A" }}</span>
+                </div>
+                <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-purple-500 rounded-full" style="width: {{ system_health.disk|default:0 }}%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Database Stats -->
+        <div class="glass rounded-xl p-6">
+            <h3 class="text-sm font-semibold text-white mb-4">Database</h3>
+            <div class="space-y-2 text-sm">
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Connections</span>
+                    <span class="text-white">{{ db_stats.connections|default:"N/A" }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Database Size</span>
+                    <span class="text-white">{{ db_stats.size|default:"N/A" }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Queries/sec</span>
+                    <span class="text-white">{{ db_stats.qps|default:"N/A" }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function clearCache(type) {
+    if (confirm(`Are you sure you want to clear ${type} cache?`)) {
+        console.log('Clear cache:', type);
+        // TODO: Implement cache clearing
+    }
+}
+
+function restartServices() {
+    if (confirm('Are you sure you want to restart services? This may cause brief downtime.')) {
+        console.log('Restarting services...');
+    }
+}
+
+function runDiagnostics() {
+    console.log('Running diagnostics...');
+}
+
+function downloadLogs() {
+    window.location.href = '{% url "admin_portal:audit_export" %}';
+}
+</script>
+{% endblock %}
+

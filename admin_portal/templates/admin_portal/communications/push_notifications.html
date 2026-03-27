@@ -1,0 +1,227 @@
+{% extends "admin_portal/layouts/base.html" %}
+{% block title %}Push Notifications{% endblock %}
+{% block page_title %}Push Notifications{% endblock %}
+
+{% block content %}
+<!-- Stats -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="glass rounded-xl p-4">
+        <p class="text-2xl font-bold text-white">{{ stats.total_sent|default:"0" }}</p>
+        <p class="text-xs text-slate-400">Total Sent</p>
+    </div>
+    <div class="glass rounded-xl p-4">
+        <p class="text-2xl font-bold text-emerald-400">{{ stats.delivered|default:"0" }}</p>
+        <p class="text-xs text-slate-400">Delivered</p>
+    </div>
+    <div class="glass rounded-xl p-4">
+        <p class="text-2xl font-bold text-cyan-400">{{ stats.opened|default:"0" }}</p>
+        <p class="text-xs text-slate-400">Opened</p>
+    </div>
+    <div class="glass rounded-xl p-4">
+        <p class="text-2xl font-bold text-amber-400">{{ stats.click_rate|default:"0" }}%</p>
+        <p class="text-xs text-slate-400">Click Rate</p>
+    </div>
+</div>
+
+<!-- Actions -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+    <div class="flex items-center gap-3">
+        <select class="bg-slate-800/50 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500">
+            <option value="">All Types</option>
+            <option value="info">Info</option>
+            <option value="alert">Alert</option>
+            <option value="reminder">Reminder</option>
+            <option value="promotion">Promotion</option>
+        </select>
+        <select class="bg-slate-800/50 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500">
+            <option value="">All Audiences</option>
+            <option value="all">All Users</option>
+            <option value="talents">Talents Only</option>
+            <option value="organizations">Organizations Only</option>
+            <option value="segment">Custom Segment</option>
+        </select>
+    </div>
+    <button onclick="openSendPushModal()" class="px-4 py-2 bg-purple-500/20 border border-purple-500/30 text-purple-400 text-sm rounded-lg hover:bg-purple-500/30 transition-colors flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+        Send Push Notification
+    </button>
+</div>
+
+<!-- Notifications List -->
+<div class="glass rounded-xl overflow-hidden">
+    <table class="w-full">
+        <thead>
+            <tr class="border-b border-slate-700/50">
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Notification</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Type</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Audience</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Sent</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Delivered</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Opened</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Status</th>
+                <th class="text-right p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-700/30">
+            {% for notification in notifications %}
+            <tr class="hover:bg-white/5 transition-colors">
+                <td class="p-4">
+                    <div class="max-w-xs">
+                        <p class="text-sm text-white font-medium truncate">{{ notification.title }}</p>
+                        <p class="text-xs text-slate-400 truncate">{{ notification.body|truncatechars:50 }}</p>
+                    </div>
+                </td>
+                <td class="p-4">
+                    <span class="px-2 py-1 text-xs rounded-full
+                        {% if notification.type == 'info' %}bg-cyan-500/20 text-cyan-400
+                        {% elif notification.type == 'alert' %}bg-red-500/20 text-red-400
+                        {% elif notification.type == 'reminder' %}bg-amber-500/20 text-amber-400
+                        {% else %}bg-purple-500/20 text-purple-400{% endif %}">
+                        {{ notification.type|title }}
+                    </span>
+                </td>
+                <td class="p-4 text-sm text-slate-400">{{ notification.audience|title }}</td>
+                <td class="p-4">
+                    <div>
+                        <p class="text-sm text-slate-300">{{ notification.sent_at|date:"M d, Y" }}</p>
+                        <p class="text-xs text-slate-500">{{ notification.sent_at|time:"H:i" }}</p>
+                    </div>
+                </td>
+                <td class="p-4">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm text-emerald-400">{{ notification.delivered_count }}</span>
+                        <span class="text-xs text-slate-500">({{ notification.delivery_rate }}%)</span>
+                    </div>
+                </td>
+                <td class="p-4">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm text-cyan-400">{{ notification.opened_count }}</span>
+                        <span class="text-xs text-slate-500">({{ notification.open_rate }}%)</span>
+                    </div>
+                </td>
+                <td class="p-4">
+                    <span class="px-2 py-1 text-xs rounded-full {% if notification.status == 'sent' %}bg-emerald-500/20 text-emerald-400{% elif notification.status == 'scheduled' %}bg-amber-500/20 text-amber-400{% elif notification.status == 'failed' %}bg-red-500/20 text-red-400{% else %}bg-slate-500/20 text-slate-400{% endif %}">
+                        {{ notification.status|title }}
+                    </span>
+                </td>
+                <td class="p-4 text-right">
+                    <div class="flex items-center justify-end gap-1">
+                        <button onclick="viewNotificationDetails('{{ notification.id }}')" class="p-2 hover:bg-white/10 rounded-lg transition-colors" title="Details">
+                            <svg class="w-4 h-4 text-slate-400 hover:text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                        </button>
+                        <button onclick="duplicateNotification('{{ notification.id }}')" class="p-2 hover:bg-white/10 rounded-lg transition-colors" title="Duplicate">
+                            <svg class="w-4 h-4 text-slate-400 hover:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" class="p-12 text-center text-slate-500">
+                    <svg class="w-16 h-16 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                    <h3 class="text-lg font-medium text-white mb-2">No push notifications sent yet</h3>
+                    <p class="text-sm mb-4">Send your first push notification to engage users</p>
+                    <button onclick="openSendPushModal()" class="px-4 py-2 bg-purple-500/20 border border-purple-500/30 text-purple-400 text-sm rounded-lg hover:bg-purple-500/30 transition-colors">
+                        Send First Notification
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Send Push Modal -->
+<div id="sendPushModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="w-full max-w-lg glass rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-lg font-semibold text-white">Send Push Notification</h3>
+            <button onclick="closeSendPushModal()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <form id="sendPushForm" class="space-y-4">
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">Title</label>
+                <input type="text" name="title" placeholder="Notification title" maxlength="50" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 transition-colors">
+                <p class="text-xs text-slate-500 mt-1">Max 50 characters</p>
+            </div>
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">Body</label>
+                <textarea name="body" rows="3" placeholder="Notification message..." maxlength="200" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 transition-colors resize-none"></textarea>
+                <p class="text-xs text-slate-500 mt-1">Max 200 characters</p>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">Type</label>
+                    <select name="type" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition-colors">
+                        <option value="info">Info</option>
+                        <option value="alert">Alert</option>
+                        <option value="reminder">Reminder</option>
+                        <option value="promotion">Promotion</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">Audience</label>
+                    <select name="audience" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition-colors">
+                        <option value="all">All Users</option>
+                        <option value="talents">Talents Only</option>
+                        <option value="organizations">Organizations Only</option>
+                        <option value="active">Active Users (30 days)</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">Action URL (Optional)</label>
+                <input type="url" name="action_url" placeholder="https://..." class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 transition-colors">
+            </div>
+            <div class="flex items-center gap-3">
+                <input type="checkbox" name="schedule" id="scheduleNotification" class="w-4 h-4 rounded bg-white/5 border-white/20 text-purple-500 focus:ring-purple-500">
+                <label for="scheduleNotification" class="text-sm text-slate-400">Schedule for later</label>
+            </div>
+            <div id="scheduleOptions" class="hidden">
+                <input type="datetime-local" name="scheduled_at" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition-colors">
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button type="button" onclick="closeSendPushModal()" class="flex-1 py-3 rounded-lg bg-white/5 text-slate-400 text-sm hover:text-white hover:bg-white/10 transition-colors">
+                    Cancel
+                </button>
+                <button type="submit" class="flex-1 py-3 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-400 text-sm font-medium hover:bg-purple-500/30 transition-colors">
+                    Send Notification
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function openSendPushModal() {
+    document.getElementById('sendPushModal').classList.remove('hidden');
+    document.getElementById('sendPushModal').classList.add('flex');
+}
+
+function closeSendPushModal() {
+    document.getElementById('sendPushModal').classList.add('hidden');
+    document.getElementById('sendPushModal').classList.remove('flex');
+}
+
+document.getElementById('scheduleNotification').addEventListener('change', function() {
+    document.getElementById('scheduleOptions').classList.toggle('hidden', !this.checked);
+});
+
+document.getElementById('sendPushModal').addEventListener('click', function(e) {
+    if (e.target === this) closeSendPushModal();
+});
+
+function viewNotificationDetails(id) {
+    console.log('View notification:', id);
+}
+
+function duplicateNotification(id) {
+    console.log('Duplicate notification:', id);
+}
+</script>
+{% endblock %}
+

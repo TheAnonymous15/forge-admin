@@ -1,0 +1,44 @@
+{% extends "admin_portal/layouts/base.html" %}
+{% endblock %}
+</div>
+    </table>
+        </tbody>
+            {% endfor %}
+            </tr>
+                <td colspan="4" class="p-8 text-center text-slate-500">No skills found</td>
+            <tr>
+            {% empty %}
+            </tr>
+                </td>
+                    </button>
+                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    <button class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                <td class="p-4 text-right">
+                <td class="p-4 text-sm text-slate-400">{{ skill.usage_count|default:"0" }}</td>
+                <td class="p-4"><span class="px-2 py-1 text-xs rounded-full bg-purple-500/20 text-purple-400">{{ skill.category|default:"General" }}</span></td>
+                <td class="p-4 text-sm text-white">{{ skill.name }}</td>
+            <tr class="hover:bg-white/5 transition-colors">
+            {% for skill in skills %}
+        <tbody class="divide-y divide-slate-700/30">
+        </thead>
+            </tr>
+                <th class="text-right p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Actions</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Usage Count</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Category</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Skill</th>
+            <tr class="border-b border-slate-700/50">
+        <thead>
+    <table class="w-full">
+<div class="glass rounded-xl overflow-hidden">
+
+</div>
+    </button>
+        Add Skill
+    <button class="px-4 py-2 bg-purple-500/20 border border-purple-500/30 text-purple-400 text-sm rounded-lg hover:bg-purple-500/30 transition-colors">
+    <span class="text-sm text-slate-400">{{ skills|length|default:"0" }} skills in taxonomy</span>
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+{% block content %}
+
+{% block page_title %}Skills Taxonomy{% endblock %}
+{% block title %}Skills Taxonomy{% endblock %}
+

@@ -1,0 +1,28 @@
+{% extends "admin_portal/layouts/base.html" %}
+{% block title %}User Analytics{% endblock %}
+{% block page_title %}User Analytics{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="glass rounded-xl p-5">
+        <p class="text-xs text-slate-400 mb-1">New Users (30d)</p>
+        <p class="text-2xl font-bold text-white">{{ stats.new_users|default:"0" }}</p>
+    </div>
+    <div class="glass rounded-xl p-5">
+        <p class="text-xs text-slate-400 mb-1">Active Users</p>
+        <p class="text-2xl font-bold text-white">{{ stats.active_users|default:"0" }}</p>
+    </div>
+    <div class="glass rounded-xl p-5">
+        <p class="text-xs text-slate-400 mb-1">Retention Rate</p>
+        <p class="text-2xl font-bold text-white">{{ stats.retention_rate|default:"0" }}%</p>
+    </div>
+</div>
+
+<div class="glass rounded-xl p-6">
+    <h3 class="text-white font-medium mb-4">User Growth</h3>
+    <div class="h-64 flex items-center justify-center text-slate-500">
+        <p>Chart visualization would appear here</p>
+    </div>
+</div>
+{% endblock %}
+

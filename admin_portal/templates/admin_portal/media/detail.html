@@ -1,0 +1,46 @@
+{% extends "admin_portal/layouts/base.html" %}
+{% block title %}Media Detail{% endblock %}
+{% block page_title %}Media Detail{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <a href="{% url 'admin_portal:media_list' %}" class="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        Back to Media
+    </a>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="glass rounded-xl p-6">
+        <div class="aspect-video rounded-lg bg-slate-800/50 flex items-center justify-center">
+            {% if media.file_type == 'image' %}
+            <img src="{{ media.url }}" alt="{{ media.name }}" class="max-w-full max-h-full object-contain rounded-lg">
+            {% else %}
+            <svg class="w-24 h-24 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            {% endif %}
+        </div>
+    </div>
+    <div class="glass rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">File Information</h3>
+        <div class="space-y-4">
+            <div class="flex justify-between border-b border-slate-700/50 pb-2">
+                <span class="text-sm text-slate-400">Name</span>
+                <span class="text-sm text-white">{{ media.name }}</span>
+            </div>
+            <div class="flex justify-between border-b border-slate-700/50 pb-2">
+                <span class="text-sm text-slate-400">Type</span>
+                <span class="text-sm text-white">{{ media.file_type|default:"Unknown" }}</span>
+            </div>
+            <div class="flex justify-between border-b border-slate-700/50 pb-2">
+                <span class="text-sm text-slate-400">Size</span>
+                <span class="text-sm text-white">{{ media.size|filesizeformat }}</span>
+            </div>
+            <div class="flex justify-between border-b border-slate-700/50 pb-2">
+                <span class="text-sm text-slate-400">Uploaded</span>
+                <span class="text-sm text-white">{{ media.created_at|date:"M d, Y H:i" }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

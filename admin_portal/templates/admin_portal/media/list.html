@@ -1,0 +1,41 @@
+{% extends "admin_portal/layouts/base.html" %}
+{% block title %}Media Files{% endblock %}
+{% block page_title %}Media Files{% endblock %}
+
+{% block content %}
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+    <div class="flex items-center gap-3">
+        <span class="text-sm text-slate-400">Total: {{ media_files|length|default:"0" }} files</span>
+    </div>
+    <div class="flex items-center gap-3">
+        <select class="bg-slate-800/50 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500">
+            <option value="">All Types</option>
+            <option value="image">Images</option>
+            <option value="document">Documents</option>
+            <option value="video">Videos</option>
+        </select>
+    </div>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+    {% for file in media_files %}
+    <div class="glass rounded-xl p-4 card-hover">
+        <div class="aspect-square rounded-lg bg-slate-800/50 flex items-center justify-center mb-3">
+            {% if file.file_type == 'image' %}
+            <img src="{{ file.url }}" alt="{{ file.name }}" class="w-full h-full object-cover rounded-lg">
+            {% else %}
+            <svg class="w-12 h-12 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            {% endif %}
+        </div>
+        <p class="text-xs text-white truncate">{{ file.name|truncatechars:20 }}</p>
+        <p class="text-xs text-slate-500">{{ file.size|filesizeformat }}</p>
+    </div>
+    {% empty %}
+    <div class="col-span-full text-center py-12 text-slate-500">
+        <svg class="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <p>No media files found</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+

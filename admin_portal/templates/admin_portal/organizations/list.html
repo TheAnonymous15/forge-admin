@@ -1,0 +1,73 @@
+{% extends "admin_portal/layouts/base.html" %}
+
+{% block title %}Organizations{% endblock %}
+{% block page_title %}Organizations{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+    <div class="flex items-center gap-3">
+        <span class="text-sm text-slate-400">Total: {{ organizations.count|default:"0" }} organizations</span>
+    </div>
+    <div class="flex items-center gap-3">
+        <div class="relative">
+            <input type="text" placeholder="Search organizations..." class="bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-2 pl-10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 w-64">
+            <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+    </div>
+</div>
+
+<!-- Organizations Table -->
+<div class="glass rounded-xl overflow-hidden">
+    <table class="w-full">
+        <thead>
+            <tr class="border-b border-slate-700/50">
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Organization</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Industry</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Location</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Status</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Opportunities</th>
+                <th class="text-right p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-700/30">
+            {% for org in organizations %}
+            <tr class="hover:bg-white/5 transition-colors">
+                <td class="p-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-pink-500/20 flex items-center justify-center text-pink-400 font-medium">
+                            {{ org.name|slice:":2"|upper }}
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-white">{{ org.name }}</p>
+                            <p class="text-xs text-slate-500">{{ org.website|default:"No website" }}</p>
+                        </div>
+                    </div>
+                </td>
+                <td class="p-4 text-sm text-slate-300">{{ org.industry|default:"N/A" }}</td>
+                <td class="p-4 text-sm text-slate-300">{{ org.city|default:"" }}{% if org.city and org.country %}, {% endif %}{{ org.country|default:"N/A" }}</td>
+                <td class="p-4">
+                    <span class="px-2 py-1 text-xs rounded-full {% if org.is_verified %}bg-emerald-500/20 text-emerald-400{% else %}bg-amber-500/20 text-amber-400{% endif %}">
+                        {% if org.is_verified %}Verified{% else %}Pending{% endif %}
+                    </span>
+                </td>
+                <td class="p-4 text-sm text-slate-300">{{ org.opportunities_count|default:"0" }}</td>
+                <td class="p-4 text-right">
+                    <a href="{% url 'admin_portal:organization_detail' org.id %}" class="p-2 hover:bg-white/10 rounded-lg transition-colors inline-block" title="View">
+                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="p-8 text-center text-slate-500">
+                    <svg class="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                    <p>No organizations found</p>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+

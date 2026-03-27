@@ -1,0 +1,847 @@
+{% extends "admin_portal/layouts/base.html" %}
+{% block title %}Blast Emails{% endblock %}
+{% block page_title %}Blast Emails{% endblock %}
+
+{% block content %}
+<!-- Stats -->
+<div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+    <div class="glass rounded-xl p-4">
+        <p class="text-2xl font-bold text-white">{{ stats.total_campaigns|default:"0" }}</p>
+        <p class="text-xs text-slate-400">Total Campaigns</p>
+    </div>
+    <div class="glass rounded-xl p-4">
+        <p class="text-2xl font-bold text-purple-400">{{ stats.emails_sent|default:"0" }}</p>
+        <p class="text-xs text-slate-400">Emails Sent</p>
+    </div>
+    <div class="glass rounded-xl p-4">
+        <p class="text-2xl font-bold text-emerald-400">{{ stats.avg_open_rate|default:"0" }}%</p>
+        <p class="text-xs text-slate-400">Avg Open Rate</p>
+    </div>
+    <div class="glass rounded-xl p-4">
+        <p class="text-2xl font-bold text-cyan-400">{{ stats.avg_click_rate|default:"0" }}%</p>
+        <p class="text-xs text-slate-400">Avg Click Rate</p>
+    </div>
+    <div class="glass rounded-xl p-4">
+        <p class="text-2xl font-bold text-amber-400">{{ stats.scheduled|default:"0" }}</p>
+        <p class="text-xs text-slate-400">Scheduled</p>
+    </div>
+</div>
+
+<!-- Actions Bar -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+    <div class="flex flex-wrap items-center gap-3">
+        <select class="bg-slate-800/50 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500">
+            <option value="">All Status</option>
+            <option value="draft">Draft</option>
+            <option value="scheduled">Scheduled</option>
+            <option value="sending">Sending</option>
+            <option value="sent">Sent</option>
+            <option value="paused">Paused</option>
+        </select>
+        <select class="bg-slate-800/50 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500">
+            <option value="">All Types</option>
+            <option value="promotional">Promotional</option>
+            <option value="announcement">Announcement</option>
+            <option value="product_update">Product Update</option>
+            <option value="event">Event</option>
+        </select>
+    </div>
+    <button onclick="openCreateCampaignModal()" class="px-4 py-2 bg-purple-500/20 border border-purple-500/30 text-purple-400 text-sm rounded-lg hover:bg-purple-500/30 transition-colors flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        Create Campaign
+    </button>
+</div>
+
+<!-- Campaigns Table -->
+<div class="glass rounded-xl overflow-hidden">
+    <table class="w-full">
+        <thead>
+            <tr class="border-b border-slate-700/50">
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Campaign</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Type</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Audience</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Sent / Total</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Open Rate</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Click Rate</th>
+                <th class="text-left p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Status</th>
+                <th class="text-right p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-700/30">
+            {% for campaign in campaigns %}
+            <tr class="hover:bg-white/5 transition-colors">
+                <td class="p-4">
+                    <div class="max-w-xs">
+                        <p class="text-sm text-white font-medium truncate">{{ campaign.name }}</p>
+                        <p class="text-xs text-slate-500">{{ campaign.subject|truncatechars:40 }}</p>
+                    </div>
+                </td>
+                <td class="p-4">
+                    <span class="px-2 py-1 text-xs rounded-full
+                        {% if campaign.type == 'promotional' %}bg-amber-500/20 text-amber-400
+                        {% elif campaign.type == 'announcement' %}bg-cyan-500/20 text-cyan-400
+                        {% elif campaign.type == 'product_update' %}bg-purple-500/20 text-purple-400
+                        {% else %}bg-pink-500/20 text-pink-400{% endif %}">
+                        {{ campaign.type|title }}
+                    </span>
+                </td>
+                <td class="p-4">
+                    <div>
+                        <p class="text-sm text-slate-300">{{ campaign.audience_name }}</p>
+                        <p class="text-xs text-slate-500">{{ campaign.total_recipients }} recipients</p>
+                    </div>
+                </td>
+                <td class="p-4">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm text-white">{{ campaign.sent_count }}</span>
+                        <span class="text-xs text-slate-500">/ {{ campaign.total_recipients }}</span>
+                    </div>
+                    {% if campaign.status == 'sending' %}
+                    <div class="w-24 h-1.5 bg-white/10 rounded-full overflow-hidden mt-1">
+                        <div class="h-full bg-purple-500 rounded-full transition-all" style="width: {{ campaign.progress }}%"></div>
+                    </div>
+                    {% endif %}
+                </td>
+                <td class="p-4">
+                    <div class="flex items-center gap-2">
+                        <div class="w-12 h-2 bg-white/10 rounded-full overflow-hidden">
+                            <div class="h-full bg-emerald-500 rounded-full" style="width: {{ campaign.open_rate|default:0 }}%"></div>
+                        </div>
+                        <span class="text-sm text-emerald-400">{{ campaign.open_rate|default:0 }}%</span>
+                    </div>
+                </td>
+                <td class="p-4">
+                    <div class="flex items-center gap-2">
+                        <div class="w-12 h-2 bg-white/10 rounded-full overflow-hidden">
+                            <div class="h-full bg-cyan-500 rounded-full" style="width: {{ campaign.click_rate|default:0 }}%"></div>
+                        </div>
+                        <span class="text-sm text-cyan-400">{{ campaign.click_rate|default:0 }}%</span>
+                    </div>
+                </td>
+                <td class="p-4">
+                    <span class="px-2 py-1 text-xs rounded-full
+                        {% if campaign.status == 'sent' %}bg-emerald-500/20 text-emerald-400
+                        {% elif campaign.status == 'sending' %}bg-purple-500/20 text-purple-400
+                        {% elif campaign.status == 'scheduled' %}bg-amber-500/20 text-amber-400
+                        {% elif campaign.status == 'paused' %}bg-orange-500/20 text-orange-400
+                        {% elif campaign.status == 'failed' %}bg-red-500/20 text-red-400
+                        {% else %}bg-slate-500/20 text-slate-400{% endif %}">
+                        {{ campaign.status|title }}
+                    </span>
+                </td>
+                <td class="p-4 text-right">
+                    <div class="flex items-center justify-end gap-1">
+                        <button onclick="viewCampaignStats('{{ campaign.id }}')" class="p-2 hover:bg-white/10 rounded-lg transition-colors" title="Statistics">
+                            <svg class="w-4 h-4 text-slate-400 hover:text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                        </button>
+                        {% if campaign.status == 'draft' %}
+                        <button onclick="editCampaign('{{ campaign.id }}')" class="p-2 hover:bg-white/10 rounded-lg transition-colors" title="Edit">
+                            <svg class="w-4 h-4 text-slate-400 hover:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        </button>
+                        {% endif %}
+                        {% if campaign.status == 'sending' %}
+                        <button onclick="pauseCampaign('{{ campaign.id }}')" class="p-2 hover:bg-white/10 rounded-lg transition-colors" title="Pause">
+                            <svg class="w-4 h-4 text-slate-400 hover:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </button>
+                        {% elif campaign.status == 'paused' %}
+                        <button onclick="resumeCampaign('{{ campaign.id }}')" class="p-2 hover:bg-white/10 rounded-lg transition-colors" title="Resume">
+                            <svg class="w-4 h-4 text-slate-400 hover:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </button>
+                        {% endif %}
+                        <button onclick="duplicateCampaign('{{ campaign.id }}')" class="p-2 hover:bg-white/10 rounded-lg transition-colors" title="Duplicate">
+                            <svg class="w-4 h-4 text-slate-400 hover:text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" class="p-12 text-center text-slate-500">
+                    <svg class="w-16 h-16 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
+                    <h3 class="text-lg font-medium text-white mb-2">No email campaigns yet</h3>
+                    <p class="text-sm mb-4">Create your first blast email campaign</p>
+                    <button onclick="openCreateCampaignModal()" class="px-4 py-2 bg-purple-500/20 border border-purple-500/30 text-purple-400 text-sm rounded-lg hover:bg-purple-500/30 transition-colors">
+                        Create Campaign
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Create Campaign Modal -->
+<div id="createCampaignModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="w-full max-w-4xl glass rounded-2xl p-6 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-lg font-semibold text-white">Create Email Campaign</h3>
+            <button onclick="closeCreateCampaignModal()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <!-- Step Indicator -->
+        <div class="flex items-center justify-center gap-2 mb-8">
+            <div class="step-indicator active flex items-center gap-2" data-step="1">
+                <div class="w-8 h-8 rounded-full bg-purple-500 flex items-center justify-center text-white text-sm font-medium">1</div>
+                <span class="text-sm text-white hidden md:block">Details</span>
+            </div>
+            <div class="w-8 h-0.5 bg-white/20"></div>
+            <div class="step-indicator flex items-center gap-2" data-step="2">
+                <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-slate-400 text-sm font-medium">2</div>
+                <span class="text-sm text-slate-400 hidden md:block">Recipients</span>
+            </div>
+            <div class="w-8 h-0.5 bg-white/20"></div>
+            <div class="step-indicator flex items-center gap-2" data-step="3">
+                <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-slate-400 text-sm font-medium">3</div>
+                <span class="text-sm text-slate-400 hidden md:block">Content</span>
+            </div>
+            <div class="w-8 h-0.5 bg-white/20"></div>
+            <div class="step-indicator flex items-center gap-2" data-step="4">
+                <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-slate-400 text-sm font-medium">4</div>
+                <span class="text-sm text-slate-400 hidden md:block">Review</span>
+            </div>
+        </div>
+
+        <form id="createCampaignForm" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- Step 1: Campaign Details -->
+            <div id="step1" class="campaign-step space-y-5">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2">Campaign Name *</label>
+                        <input type="text" name="name" placeholder="Internal campaign name" required class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2">Campaign Type</label>
+                        <select name="type" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition-colors">
+                            <option value="promotional">Promotional</option>
+                            <option value="announcement">Announcement</option>
+                            <option value="product_update">Product Update</option>
+                            <option value="event">Event Invitation</option>
+                            <option value="newsletter">Newsletter</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">Subject Line *</label>
+                    <input type="text" name="subject" placeholder="Your compelling email subject" required class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 transition-colors">
+                    <p class="mt-1 text-xs text-slate-500">Use {name} to personalize with recipient's name</p>
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">Preview Text</label>
+                    <input type="text" name="preview_text" placeholder="Text shown in inbox preview (optional)" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 transition-colors">
+                </div>
+                <div class="flex justify-end pt-4">
+                    <button type="button" onclick="nextStep(2)" class="px-6 py-3 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-400 text-sm font-medium hover:bg-purple-500/30 transition-colors flex items-center gap-2">
+                        Next: Recipients
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Recipients -->
+            <div id="step2" class="campaign-step hidden space-y-5">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Left: Audience Selection -->
+                    <div class="space-y-4">
+                        <h4 class="text-white font-medium">Select Audience</h4>
+
+                        <!-- Predefined Segments -->
+                        <div class="space-y-2">
+                            <label class="flex items-start gap-3 p-3 rounded-lg bg-white/5 border border-white/10 cursor-pointer hover:bg-white/10 transition-colors audience-option">
+                                <input type="radio" name="audience_type" value="all" checked class="mt-1 w-4 h-4 text-purple-500 bg-white/5 border-white/20 focus:ring-purple-500">
+                                <div>
+                                    <p class="text-white text-sm font-medium">All Users</p>
+                                    <p class="text-xs text-slate-500">Send to all registered users</p>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-3 p-3 rounded-lg bg-white/5 border border-white/10 cursor-pointer hover:bg-white/10 transition-colors audience-option">
+                                <input type="radio" name="audience_type" value="talents" class="mt-1 w-4 h-4 text-purple-500 bg-white/5 border-white/20 focus:ring-purple-500">
+                                <div>
+                                    <p class="text-white text-sm font-medium">Talents Only</p>
+                                    <p class="text-xs text-slate-500">Send to registered talents</p>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-3 p-3 rounded-lg bg-white/5 border border-white/10 cursor-pointer hover:bg-white/10 transition-colors audience-option">
+                                <input type="radio" name="audience_type" value="organizations" class="mt-1 w-4 h-4 text-purple-500 bg-white/5 border-white/20 focus:ring-purple-500">
+                                <div>
+                                    <p class="text-white text-sm font-medium">Organizations Only</p>
+                                    <p class="text-xs text-slate-500">Send to organization admins</p>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-3 p-3 rounded-lg bg-white/5 border border-white/10 cursor-pointer hover:bg-white/10 transition-colors audience-option">
+                                <input type="radio" name="audience_type" value="subscribers" class="mt-1 w-4 h-4 text-purple-500 bg-white/5 border-white/20 focus:ring-purple-500">
+                                <div>
+                                    <p class="text-white text-sm font-medium">Newsletter Subscribers</p>
+                                    <p class="text-xs text-slate-500">Send to newsletter subscribers only</p>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-3 p-3 rounded-lg bg-white/5 border border-white/10 cursor-pointer hover:bg-white/10 transition-colors audience-option" id="customUploadOption">
+                                <input type="radio" name="audience_type" value="custom_upload" class="mt-1 w-4 h-4 text-purple-500 bg-white/5 border-white/20 focus:ring-purple-500">
+                                <div>
+                                    <p class="text-white text-sm font-medium">Upload Custom List</p>
+                                    <p class="text-xs text-slate-500">Import recipients from CSV or Excel file</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Right: File Upload Area (shown when custom_upload selected) -->
+                    <div id="fileUploadArea" class="hidden space-y-4">
+                        <h4 class="text-white font-medium flex items-center gap-2">
+                            <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                            Upload Recipients File
+                        </h4>
+
+                        <!-- Drop Zone -->
+                        <div id="dropZone" class="relative border-2 border-dashed border-white/20 rounded-xl p-8 text-center hover:border-purple-500/50 transition-colors cursor-pointer">
+                            <input type="file" id="recipientsFile" name="recipients_file" accept=".csv,.xlsx,.xls" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                            <div class="space-y-3">
+                                <div class="w-16 h-16 rounded-full bg-purple-500/20 flex items-center justify-center mx-auto">
+                                    <svg class="w-8 h-8 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                                </div>
+                                <div>
+                                    <p class="text-white font-medium">Drop your file here</p>
+                                    <p class="text-sm text-slate-400">or click to browse</p>
+                                </div>
+                                <div class="flex items-center justify-center gap-4 text-xs text-slate-500">
+                                    <span class="flex items-center gap-1">
+                                        <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        CSV
+                                    </span>
+                                    <span class="flex items-center gap-1">
+                                        <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        Excel (.xlsx)
+                                    </span>
+                                    <span>Max 10,000 rows</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- File Format Guide -->
+                        <div class="p-4 rounded-lg bg-cyan-500/10 border border-cyan-500/20">
+                            <h5 class="text-cyan-400 text-sm font-medium mb-2 flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                Required Columns
+                            </h5>
+                            <p class="text-xs text-slate-400 mb-2">Your file should include these columns:</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-2 py-1 bg-white/10 rounded text-xs text-white">email</span>
+                                <span class="px-2 py-1 bg-white/5 rounded text-xs text-slate-400">name (optional)</span>
+                                <span class="px-2 py-1 bg-white/5 rounded text-xs text-slate-400">first_name (optional)</span>
+                                <span class="px-2 py-1 bg-white/5 rounded text-xs text-slate-400">last_name (optional)</span>
+                            </div>
+                            <div class="flex items-center gap-3 mt-3">
+                                <span class="text-xs text-slate-500">Download template:</span>
+                                <a href="{% url 'admin_portal:download_recipients_template' %}?format=csv" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-500/10 text-xs text-emerald-400 hover:bg-emerald-500/20 transition-colors">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                    CSV
+                                </a>
+                                <a href="{% url 'admin_portal:download_recipients_template' %}?format=xlsx" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-cyan-500/10 text-xs text-cyan-400 hover:bg-cyan-500/20 transition-colors">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                    Excel
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Upload Progress / Selected File -->
+                        <div id="fileInfo" class="hidden">
+                            <div class="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-white/10">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center">
+                                        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    </div>
+                                    <div>
+                                        <p class="text-white text-sm font-medium" id="fileName">recipients.csv</p>
+                                        <p class="text-xs text-slate-500"><span id="recipientCount">0</span> recipients found</p>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="clearFile()" class="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Preview Table -->
+                        <div id="previewTable" class="hidden">
+                            <h5 class="text-slate-400 text-sm mb-2">Preview (showing first 10 recipients)</h5>
+                            <div class="overflow-x-auto rounded-lg border border-white/10">
+                                <table class="w-full text-sm">
+                                    <thead>
+                                        <tr class="bg-white/5">
+                                            <th class="text-left p-2 text-xs font-medium text-slate-400">#</th>
+                                            <th class="text-left p-2 text-xs font-medium text-slate-400">Name</th>
+                                            <th class="text-left p-2 text-xs font-medium text-slate-400">Email</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="previewBody" class="divide-y divide-white/5">
+                                        <!-- Populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between pt-4">
+                    <button type="button" onclick="prevStep(1)" class="px-6 py-3 rounded-lg bg-white/5 text-slate-400 text-sm hover:text-white hover:bg-white/10 transition-colors flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                        Back
+                    </button>
+                    <button type="button" onclick="nextStep(3)" class="px-6 py-3 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-400 text-sm font-medium hover:bg-purple-500/30 transition-colors flex items-center gap-2">
+                        Next: Content
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: Content -->
+            <div id="step3" class="campaign-step hidden space-y-5">
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">Email Template</label>
+                    <select name="template" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition-colors">
+                        <option value="">Select a template (optional)</option>
+                        <option value="default">Default Template</option>
+                        <option value="promotional">Promotional Template</option>
+                        <option value="announcement">Announcement Template</option>
+                        <option value="minimal">Minimal Template</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">Email Content *</label>
+                    <textarea name="content" rows="10" placeholder="Write your email content here...&#10;&#10;Available variables:&#10;{name} - Recipient's name&#10;{email} - Recipient's email&#10;{unsubscribe_link} - Unsubscribe URL" required class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 transition-colors resize-none font-mono text-sm"></textarea>
+                </div>
+                <div class="flex justify-between pt-4">
+                    <button type="button" onclick="prevStep(2)" class="px-6 py-3 rounded-lg bg-white/5 text-slate-400 text-sm hover:text-white hover:bg-white/10 transition-colors flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                        Back
+                    </button>
+                    <button type="button" onclick="nextStep(4)" class="px-6 py-3 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-400 text-sm font-medium hover:bg-purple-500/30 transition-colors flex items-center gap-2">
+                        Next: Review
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 4: Review & Send -->
+            <div id="step4" class="campaign-step hidden space-y-5">
+                <div class="p-4 rounded-xl bg-white/5 border border-white/10 space-y-4">
+                    <h4 class="text-white font-medium">Campaign Summary</h4>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <span class="text-slate-400">Campaign Name:</span>
+                            <p class="text-white" id="summaryName">-</p>
+                        </div>
+                        <div>
+                            <span class="text-slate-400">Type:</span>
+                            <p class="text-white" id="summaryType">-</p>
+                        </div>
+                        <div>
+                            <span class="text-slate-400">Subject:</span>
+                            <p class="text-white" id="summarySubject">-</p>
+                        </div>
+                        <div>
+                            <span class="text-slate-400">Recipients:</span>
+                            <p class="text-white" id="summaryRecipients">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                    <div class="flex items-start gap-3">
+                        <svg class="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                        <div>
+                            <h5 class="text-amber-400 font-medium text-sm">Before you send</h5>
+                            <p class="text-xs text-slate-400 mt-1">Make sure you've reviewed your email content and recipient list. Once sent, emails cannot be recalled.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="flex items-center gap-3">
+                        <input type="checkbox" name="schedule" id="scheduleCampaign" class="w-4 h-4 rounded bg-white/5 border-white/20 text-purple-500 focus:ring-purple-500">
+                        <label for="scheduleCampaign" class="text-sm text-slate-400">Schedule for later</label>
+                    </div>
+                    <div id="scheduleDateTime" class="hidden">
+                        <input type="datetime-local" name="scheduled_at" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition-colors">
+                    </div>
+                </div>
+
+                <div class="flex justify-between pt-4">
+                    <button type="button" onclick="prevStep(3)" class="px-6 py-3 rounded-lg bg-white/5 text-slate-400 text-sm hover:text-white hover:bg-white/10 transition-colors flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                        Back
+                    </button>
+                    <div class="flex gap-3">
+                        <button type="button" onclick="saveDraft()" class="px-6 py-3 rounded-lg bg-white/5 text-slate-400 text-sm hover:text-white hover:bg-white/10 transition-colors">
+                            Save as Draft
+                        </button>
+                        <button type="button" onclick="sendTestEmail()" class="px-6 py-3 rounded-lg bg-cyan-500/20 border border-cyan-500/30 text-cyan-400 text-sm font-medium hover:bg-cyan-500/30 transition-colors">
+                            Send Test
+                        </button>
+                        <button type="submit" class="px-6 py-3 rounded-lg bg-purple-500 text-white text-sm font-medium hover:bg-purple-600 transition-colors flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                            Send Campaign
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentStep = 1;
+let uploadedRecipients = [];
+const totalSteps = 4;
+
+function openCreateCampaignModal() {
+    document.getElementById('createCampaignModal').classList.remove('hidden');
+    document.getElementById('createCampaignModal').classList.add('flex');
+    currentStep = 1;
+    updateStepDisplay();
+}
+
+function closeCreateCampaignModal() {
+    document.getElementById('createCampaignModal').classList.add('hidden');
+    document.getElementById('createCampaignModal').classList.remove('flex');
+    // Reset form
+    document.getElementById('createCampaignForm').reset();
+    currentStep = 1;
+    uploadedRecipients = [];
+    updateStepDisplay();
+    clearFile();
+}
+
+function updateStepDisplay() {
+    // Hide all steps
+    document.querySelectorAll('.campaign-step').forEach(step => {
+        step.classList.add('hidden');
+    });
+    // Show current step
+    document.getElementById(`step${currentStep}`).classList.remove('hidden');
+
+    // Update step indicators
+    document.querySelectorAll('.step-indicator').forEach(indicator => {
+        const stepNum = parseInt(indicator.dataset.step);
+        const circle = indicator.querySelector('div');
+        const text = indicator.querySelector('span');
+
+        if (stepNum < currentStep) {
+            // Completed step
+            circle.classList.remove('bg-white/20', 'bg-purple-500');
+            circle.classList.add('bg-emerald-500');
+            circle.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>';
+            if (text) {
+                text.classList.remove('text-slate-400');
+                text.classList.add('text-emerald-400');
+            }
+        } else if (stepNum === currentStep) {
+            // Current step
+            circle.classList.remove('bg-white/20', 'bg-emerald-500');
+            circle.classList.add('bg-purple-500');
+            circle.innerHTML = stepNum;
+            circle.classList.add('text-white');
+            circle.classList.remove('text-slate-400');
+            if (text) {
+                text.classList.remove('text-slate-400', 'text-emerald-400');
+                text.classList.add('text-white');
+            }
+        } else {
+            // Future step
+            circle.classList.remove('bg-purple-500', 'bg-emerald-500');
+            circle.classList.add('bg-white/20');
+            circle.innerHTML = stepNum;
+            circle.classList.remove('text-white');
+            circle.classList.add('text-slate-400');
+            if (text) {
+                text.classList.remove('text-white', 'text-emerald-400');
+                text.classList.add('text-slate-400');
+            }
+        }
+    });
+}
+
+function nextStep(step) {
+    if (validateCurrentStep()) {
+        currentStep = step;
+        updateStepDisplay();
+
+        // Update summary on step 4
+        if (step === 4) {
+            updateSummary();
+        }
+    }
+}
+
+function prevStep(step) {
+    currentStep = step;
+    updateStepDisplay();
+}
+
+function validateCurrentStep() {
+    const form = document.getElementById('createCampaignForm');
+
+    if (currentStep === 1) {
+        const name = form.querySelector('[name="name"]').value.trim();
+        const subject = form.querySelector('[name="subject"]').value.trim();
+        if (!name || !subject) {
+            showToast('Please fill in campaign name and subject', 'error');
+            return false;
+        }
+    } else if (currentStep === 2) {
+        const audienceType = form.querySelector('[name="audience_type"]:checked').value;
+        if (audienceType === 'custom_upload' && uploadedRecipients.length === 0) {
+            showToast('Please upload a recipients file', 'error');
+            return false;
+        }
+    } else if (currentStep === 3) {
+        const content = form.querySelector('[name="content"]').value.trim();
+        if (!content) {
+            showToast('Please add email content', 'error');
+            return false;
+        }
+    }
+
+    return true;
+}
+
+function updateSummary() {
+    const form = document.getElementById('createCampaignForm');
+    document.getElementById('summaryName').textContent = form.querySelector('[name="name"]').value || '-';
+    document.getElementById('summaryType').textContent = form.querySelector('[name="type"]').value || '-';
+    document.getElementById('summarySubject').textContent = form.querySelector('[name="subject"]').value || '-';
+
+    const audienceType = form.querySelector('[name="audience_type"]:checked').value;
+    let recipientText = audienceType.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+    if (audienceType === 'custom_upload') {
+        recipientText = `${uploadedRecipients.length} recipients from uploaded file`;
+    }
+    document.getElementById('summaryRecipients').textContent = recipientText;
+}
+
+// Audience type change handler
+document.querySelectorAll('[name="audience_type"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        const fileUploadArea = document.getElementById('fileUploadArea');
+        if (this.value === 'custom_upload') {
+            fileUploadArea.classList.remove('hidden');
+        } else {
+            fileUploadArea.classList.add('hidden');
+        }
+    });
+});
+
+// File upload handling
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('recipientsFile');
+
+if (dropZone) {
+    // Drag and drop events
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => {
+            dropZone.classList.add('border-purple-500', 'bg-purple-500/10');
+        }, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => {
+            dropZone.classList.remove('border-purple-500', 'bg-purple-500/10');
+        }, false);
+    });
+
+    dropZone.addEventListener('drop', handleDrop, false);
+}
+
+function handleDrop(e) {
+    const file = e.dataTransfer.files[0];
+    if (file) {
+        handleFile(file);
+    }
+}
+
+if (fileInput) {
+    fileInput.addEventListener('change', function() {
+        if (this.files[0]) {
+            handleFile(this.files[0]);
+        }
+    });
+}
+
+function handleFile(file) {
+    const validTypes = ['.csv', '.xlsx', '.xls'];
+    const fileName = file.name.toLowerCase();
+    const isValid = validTypes.some(type => fileName.endsWith(type));
+
+    if (!isValid) {
+        showToast('Please upload a CSV or Excel file', 'error');
+        return;
+    }
+
+    // Show loading state
+    showToast('Processing file...', 'info');
+
+    const formData = new FormData();
+    formData.append('recipients_file', file);
+    formData.append('csrfmiddlewaretoken', document.querySelector('[name="csrfmiddlewaretoken"]').value);
+
+    fetch(window.location.href, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            uploadedRecipients = data.recipients;
+            displayFileInfo(file.name, data.total_count);
+            displayPreview(data.recipients.slice(0, 10));
+            showToast(`Successfully parsed ${data.total_count} recipients`, 'success');
+        } else {
+            showToast(data.error || 'Failed to parse file', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Error processing file', 'error');
+    });
+}
+
+function displayFileInfo(name, count) {
+    document.getElementById('fileName').textContent = name;
+    document.getElementById('recipientCount').textContent = count;
+    document.getElementById('fileInfo').classList.remove('hidden');
+    document.getElementById('dropZone').classList.add('hidden');
+}
+
+function displayPreview(recipients) {
+    const tbody = document.getElementById('previewBody');
+    tbody.innerHTML = '';
+
+    recipients.forEach((r, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td class="p-2 text-slate-500">${i + 1}</td>
+            <td class="p-2 text-white">${r.name || '-'}</td>
+            <td class="p-2 text-slate-300">${r.email}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    document.getElementById('previewTable').classList.remove('hidden');
+}
+
+function clearFile() {
+    uploadedRecipients = [];
+    document.getElementById('fileInfo').classList.add('hidden');
+    document.getElementById('previewTable').classList.add('hidden');
+    document.getElementById('dropZone').classList.remove('hidden');
+    document.getElementById('recipientsFile').value = '';
+}
+
+// Schedule checkbox
+document.getElementById('scheduleCampaign').addEventListener('change', function() {
+    document.getElementById('scheduleDateTime').classList.toggle('hidden', !this.checked);
+});
+
+// Modal close on outside click
+document.getElementById('createCampaignModal').addEventListener('click', function(e) {
+    if (e.target === this) closeCreateCampaignModal();
+});
+
+// Form submission
+document.getElementById('createCampaignForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    if (!validateCurrentStep()) return;
+
+    const formData = new FormData(this);
+
+    // Add uploaded recipients if custom upload
+    if (formData.get('audience_type') === 'custom_upload') {
+        formData.append('recipients_json', JSON.stringify(uploadedRecipients));
+    }
+
+    showToast('Sending campaign...', 'info');
+
+    // TODO: Submit to API
+    console.log('Submitting campaign:', Object.fromEntries(formData));
+
+    setTimeout(() => {
+        showToast('Campaign created successfully!', 'success');
+        closeCreateCampaignModal();
+    }, 1500);
+});
+
+function saveDraft() {
+    showToast('Campaign saved as draft', 'success');
+    closeCreateCampaignModal();
+}
+
+function sendTestEmail() {
+    const email = prompt('Enter email address for test:');
+    if (email && email.includes('@')) {
+        showToast(`Test email sent to ${email}`, 'success');
+    }
+}
+
+function viewCampaignStats(id) {
+    window.location.href = `/communications/campaigns/${id}/stats/`;
+}
+
+function editCampaign(id) {
+    window.location.href = `/communications/campaigns/${id}/edit/`;
+}
+
+function pauseCampaign(id) {
+    if (confirm('Are you sure you want to pause this campaign?')) {
+        showToast('Campaign paused', 'success');
+    }
+}
+
+function resumeCampaign(id) {
+    showToast('Campaign resumed', 'success');
+}
+
+function duplicateCampaign(id) {
+    showToast('Campaign duplicated', 'success');
+}
+
+// Toast notification helper
+function showToast(message, type = 'info') {
+    const colors = {
+        success: 'bg-emerald-500',
+        error: 'bg-red-500',
+        info: 'bg-cyan-500',
+        warning: 'bg-amber-500'
+    };
+
+    const toast = document.createElement('div');
+    toast.className = `fixed bottom-4 right-4 px-4 py-3 rounded-lg ${colors[type]} text-white text-sm font-medium shadow-lg transform translate-y-0 opacity-100 transition-all duration-300 z-[100]`;
+    toast.textContent = message;
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(20px)';
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+</script>
+{% endblock %}
+

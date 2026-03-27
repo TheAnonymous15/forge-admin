@@ -1,0 +1,67 @@
+{% extends "admin_portal/layouts/base.html" %}
+{% block title %}Matching Dashboard{% endblock %}
+{% block page_title %}Matching Dashboard{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="glass rounded-xl p-5">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-pink-500/20 flex items-center justify-center">
+                <svg class="w-5 h-5 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+            </div>
+            <div>
+                <p class="text-xl font-bold text-white">{{ stats.total_matches|default:"0" }}</p>
+                <p class="text-xs text-slate-400">Total Matches</p>
+            </div>
+        </div>
+    </div>
+    <div class="glass rounded-xl p-5">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-cyan-500/20 flex items-center justify-center">
+                <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            </div>
+            <div>
+                <p class="text-xl font-bold text-white">{{ stats.recommendations_sent|default:"0" }}</p>
+                <p class="text-xs text-slate-400">Recommendations Sent</p>
+            </div>
+        </div>
+    </div>
+    <div class="glass rounded-xl p-5">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center">
+                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div>
+                <p class="text-xl font-bold text-white">{{ stats.avg_match_score|default:"0" }}%</p>
+                <p class="text-xs text-slate-400">Avg Match Score</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <a href="{% url 'admin_portal:match_scores' %}" class="glass rounded-xl p-6 card-hover">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-lg bg-pink-500/20 flex items-center justify-center">
+                <svg class="w-6 h-6 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            </div>
+            <div>
+                <h3 class="text-white font-medium">Match Scores</h3>
+                <p class="text-xs text-slate-400">View and analyze match scores</p>
+            </div>
+        </div>
+    </a>
+    <a href="{% url 'admin_portal:recommendations_list' %}" class="glass rounded-xl p-6 card-hover">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-lg bg-cyan-500/20 flex items-center justify-center">
+                <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+            </div>
+            <div>
+                <h3 class="text-white font-medium">Recommendations</h3>
+                <p class="text-xs text-slate-400">Manage recommendation engine</p>
+            </div>
+        </div>
+    </a>
+</div>
+{% endblock %}
+
